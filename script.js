@@ -9,8 +9,13 @@
   const accessForm = document.querySelector('[data-access-gate-form]');
   const accessInput = document.querySelector('[data-access-key-input]');
   const accessError = document.querySelector('[data-access-gate-error]');
+  const accessReveal = document.querySelector('[data-access-reveal]');
+  const accessSubmit = accessForm?.querySelector('button[type="submit"]');
+  const accessSubmitLabel = accessForm?.querySelector('[data-access-submit-label]');
   const ACCESS_GRANTED_KEY = 'mfm-private-demo-access-v1';
   const ACCESS_KEY_SHA256 = 'e6303531f6b77fa270b6bfacf0c8730ec8fcf18b5fdcb577d07841b67350e2b5';
+  const pageRegions = () => [document.querySelector('.site-header'), document.querySelector('.mobile-menu'), document.querySelector('main'), document.querySelector('.site-footer')].filter(Boolean);
+  const setPageInert = (inert) => pageRegions().forEach((el) => { el.inert = inert; });
 
   const hasPrivateAccess = () => {
     try { return window.localStorage.getItem(ACCESS_GRANTED_KEY) === 'true'; }
@@ -23,53 +28,95 @@
     return [...new Uint8Array(digest)].map(b => b.toString(16).padStart(2, '0')).join('');
   };
 
+  /* One visible state per moment: idle → typing → checking → error | success. */
+  const setGateState = (state, message = '') => {
+    if (!accessForm) return;
+    accessForm.dataset.state = state;
+    if (accessError) accessError.textContent = message;
+    accessInput?.setAttribute('aria-invalid', state === 'error' ? 'true' : 'false');
+    if (accessSubmitLabel) accessSubmitLabel.textContent = state === 'checking' ? 'Checking…' : state === 'success' ? 'Welcome' : 'Enter preview';
+    accessSubmit?.toggleAttribute('disabled', state === 'checking' || state === 'success');
+  };
+
+  /* Hero entrance: plays once, at the moment the first-time visitor actually
+     sees the page (after the invitation and notice), never on a repeat visit. */
+  const heroSection = document.querySelector('[data-hero]');
+  let heroAwaiting = false;
+  const holdHeroEntrance = () => {
+    if (reduceMotion || !heroSection) return;
+    heroAwaiting = true;
+    document.documentElement.classList.add('hero-await');
+  };
+  const playHeroEntrance = () => {
+    if (!heroAwaiting || !heroSection) return;
+    heroAwaiting = false;
+    heroSection.classList.add('is-revealing');
+    requestAnimationFrame(() => requestAnimationFrame(() => document.documentElement.classList.remove('hero-await')));
+    window.setTimeout(() => heroSection.classList.remove('is-revealing'), 1400);
+  };
+
   const unlockPrivateDemo = () => {
     try { window.localStorage.setItem(ACCESS_GRANTED_KEY, 'true'); } catch (_) {}
-    accessGate?.classList.add('is-unlocked');
-    accessGate?.setAttribute('aria-hidden', 'true');
-    document.body.classList.remove('access-gate-open');
-
-    // This remains a private portfolio demo, so the intended first-entry sequence is:
-    // access key -> Stanley introduction -> website. Force the introduction after a
-    // successful unlock so clearing/re-entering the gate cannot accidentally skip it.
+    setGateState('success', 'Key accepted. Opening the preview…');
     window.setTimeout(() => {
-      accessGate?.remove();
-      openDemoNotice({ force: true });
-    }, reduceMotion ? 0 : 430);
+      accessGate?.classList.add('is-unlocked');
+      document.body.classList.remove('access-gate-open');
+      setPageInert(false);
+      // Intended first-entry sequence: access key -> independent-concept notice -> website.
+      window.setTimeout(() => {
+        accessGate?.remove();
+        openDemoNotice({ force: true });
+      }, reduceMotion ? 0 : 240);
+    }, reduceMotion ? 0 : 360);
   };
 
   const showPrivateGate = () => {
     if (!accessGate) return;
     accessGate.classList.add('is-open');
-    accessGate.setAttribute('aria-hidden', 'false');
     document.body.classList.add('access-gate-open');
-    window.setTimeout(() => accessInput?.focus(), reduceMotion ? 0 : 160);
+    setPageInert(true);
+    // Desktop gets the caret straight away; on touch, let the visitor tap so the
+    // keyboard never covers the instruction before it has been read.
+    if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) accessInput?.focus({ preventScroll: true });
   };
+
+  accessInput?.addEventListener('input', () => {
+    if (accessForm?.dataset.state === 'checking' || accessForm?.dataset.state === 'success') return;
+    setGateState(accessInput.value ? 'typing' : 'idle');
+  });
+  accessInput?.addEventListener('focus', () => {
+    // Keep the field and button above the iOS keyboard.
+    window.setTimeout(() => accessForm?.scrollIntoView({ block: 'nearest', behavior: 'auto' }), 280);
+  });
+  accessReveal?.addEventListener('click', () => {
+    if (!accessInput) return;
+    const show = accessInput.type === 'password';
+    accessInput.type = show ? 'text' : 'password';
+    accessReveal.textContent = show ? 'Hide' : 'Show';
+    accessReveal.setAttribute('aria-pressed', String(show));
+    accessInput.focus({ preventScroll: true });
+  });
 
   accessForm?.addEventListener('submit', async (event) => {
     event.preventDefault();
-    const value = accessInput?.value || '';
+    const value = (accessInput?.value || '').trim();
     if (!value) {
-      if (accessError) accessError.textContent = 'Please enter the access key.';
+      setGateState('error', 'Enter the access key to continue.');
       accessInput?.focus();
       return;
     }
-    const button = accessForm.querySelector('button[type="submit"]');
-    button?.setAttribute('disabled', '');
-    if (accessError) accessError.textContent = 'Checking access…';
+    setGateState('checking', 'Checking your key…');
     try {
       const digest = await sha256Hex(value);
       if (digest === ACCESS_KEY_SHA256) {
-        if (accessError) accessError.textContent = '';
         unlockPrivateDemo();
       } else {
-        if (accessError) accessError.textContent = 'That access key is not correct.';
-        if (accessInput) { accessInput.value = ''; accessInput.focus(); }
+        setGateState('error', 'That key doesn’t match. Check the invitation and try again.');
+        accessInput?.focus();
+        accessInput?.select();
       }
     } catch (_) {
-      if (accessError) accessError.textContent = 'Unable to verify the key in this browser.';
-    } finally {
-      button?.removeAttribute('disabled');
+      setGateState('error', 'This browser could not check the key. Try Safari or Chrome.');
     }
   });
 
@@ -114,6 +161,7 @@
     demoNotice.setAttribute('aria-hidden', 'true');
     document.body.classList.remove('demo-notice-open');
     demoNoticePreviousFocus?.focus?.();
+    playHeroEntrance();
   };
 
   demoNoticeClose?.addEventListener('click', closeDemoNotice);
@@ -123,12 +171,15 @@
   });
   if (hasPrivateAccess()) {
     accessGate?.remove();
+    if (!demoNoticeDismissed()) holdHeroEntrance();
     // If access was previously granted but the visitor never dismissed the demo
     // introduction, still present it automatically on entry.
     openDemoNotice();
   } else {
+    holdHeroEntrance();
     showPrivateGate();
   }
+  if (!heroAwaiting) document.documentElement.classList.remove('hero-await');
 
   /* Header + mobile menu */
   const header = document.querySelector('[data-header]');
@@ -250,78 +301,67 @@
     }
   }
 
-  /* Live time on the departure board */
-  const boardClock = document.querySelector('[data-board-clock]');
-  const updateClock = () => {
-    if (!boardClock) return;
-    boardClock.textContent = new Intl.DateTimeFormat([], { hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date());
-  };
-  updateClock();
-  setInterval(updateClock, 15000);
+  /* ---------------------------------------------------------------------
+     Departure Edit + Voyages — one editorial viewer per tab.
+     Manual browsing by default. Split-flap motion runs only when a visitor
+     selects an item or explicitly starts playback; playback pauses when the
+     board leaves the viewport or the tab is hidden. Everything that describes
+     an item (image, flaps, details, CTA) is written in one synchronous render
+     guarded by a generation token, so rapid navigation cannot desync it.
+     --------------------------------------------------------------------- */
+  const pad2 = (n) => String(n).padStart(2, '0');
+  const FLAP_GLYPHS = 'ABCDEFGHIJKLMNOPRSTUVWY0123456789/';
 
-  /* Split-flap display */
-  const flapAlphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789 /–';
-  const createFlapChar = (char = ' ') => {
-    const tile = document.createElement('span');
-    tile.className = 'flap-char';
-    tile.dataset.char = char;
-    tile.innerHTML = `
-      <span class="flap-half flap-top"><span>${char}</span></span>
-      <span class="flap-half flap-bottom"><span>${char}</span></span>
-      <span class="flap-flip flap-flip--top"><span>${char}</span></span>
-      <span class="flap-flip flap-flip--bottom"><span>${char}</span></span>`;
-    return tile;
-  };
-
-  const setupFlap = (el, length) => {
-    if (!el) return;
+  const buildFlapRow = (row, length) => {
+    if (!row) return;
     const frag = document.createDocumentFragment();
     for (let i = 0; i < length; i += 1) {
-      const random = reduceMotion ? ' ' : flapAlphabet[Math.floor(Math.random() * flapAlphabet.length)];
-      frag.appendChild(createFlapChar(random));
+      const tile = document.createElement('span');
+      tile.className = 'flap is-blank';
+      const glyph = document.createElement('span');
+      glyph.className = 'flap-glyph';
+      glyph.textContent = ' ';
+      tile.appendChild(glyph);
+      frag.appendChild(tile);
     }
-    el.replaceChildren(frag);
+    row.replaceChildren(frag);
+    row.flapGen = 0;
   };
 
-  const flipChar = (tile, nextChar, delay = 0) => {
-    const current = tile.dataset.char || ' ';
-    if (current === nextChar) return;
-    const top = tile.querySelector('.flap-top span');
-    const bottom = tile.querySelector('.flap-bottom span');
-    const flipTop = tile.querySelector('.flap-flip--top span');
-    const flipBottom = tile.querySelector('.flap-flip--bottom span');
-
-    if (reduceMotion) {
-      [top, bottom, flipTop, flipBottom].forEach(el => { if (el) el.textContent = nextChar; });
-      tile.dataset.char = nextChar;
-      return;
-    }
-
-    window.setTimeout(() => {
-      if (top) top.textContent = nextChar;
-      if (bottom) bottom.textContent = current;
-      if (flipTop) flipTop.textContent = current;
-      if (flipBottom) flipBottom.textContent = nextChar;
-      tile.classList.remove('is-flipping');
-      void tile.offsetWidth;
-      tile.classList.add('is-flipping');
-
-      window.setTimeout(() => {
-        if (bottom) bottom.textContent = nextChar;
-        if (flipTop) flipTop.textContent = nextChar;
-        tile.dataset.char = nextChar;
-        tile.classList.remove('is-flipping');
-      }, 700);
-    }, delay);
+  const setFlapRow = (row, text, { animate = false, delay = 0 } = {}) => {
+    if (!row) return;
+    const tiles = [...row.children];
+    const target = String(text).toUpperCase().padEnd(tiles.length, ' ').slice(0, tiles.length);
+    const gen = (row.flapGen = (row.flapGen || 0) + 1);
+    tiles.forEach((tile, i) => {
+      const glyph = tile.firstChild;
+      const next = target[i];
+      glyph.getAnimations?.().forEach((a) => a.cancel());
+      const settle = (char) => { glyph.textContent = char; tile.classList.toggle('is-blank', char === ' '); };
+      if (!animate || glyph.textContent === next || typeof glyph.animate !== 'function') { settle(next); return; }
+      // Two intermediate glyphs, then the destination character.
+      const steps = [FLAP_GLYPHS[(i * 7 + gen * 3) % FLAP_GLYPHS.length], FLAP_GLYPHS[(i * 11 + gen * 5) % FLAP_GLYPHS.length], next];
+      let step = 0;
+      const flip = () => {
+        if (row.flapGen !== gen) return;
+        const fall = glyph.animate([{ transform: 'rotateX(0deg)' }, { transform: 'rotateX(-88deg)' }], { duration: 56, easing: 'cubic-bezier(.55,0,1,.45)' });
+        fall.onfinish = () => {
+          if (row.flapGen !== gen) return;
+          settle(steps[step]);
+          step += 1;
+          const land = glyph.animate([{ transform: 'rotateX(88deg)' }, { transform: 'rotateX(0deg)' }], { duration: 74, easing: 'cubic-bezier(.23,1,.32,1)' });
+          land.onfinish = () => { if (row.flapGen === gen && step < steps.length) flip(); };
+        };
+      };
+      window.setTimeout(flip, delay + i * 22);
+    });
   };
 
-  const setFlapText = (el, text, baseDelay = 0) => {
-    if (!el) return;
-    const tiles = [...el.querySelectorAll('.flap-char')];
-    const normalized = text.toUpperCase().padEnd(tiles.length, ' ').slice(0, tiles.length);
-    tiles.forEach((tile, i) => flipChar(tile, normalized[i], baseDelay + i * 34));
-    el.setAttribute('aria-label', text);
-  };
+  const toJourneyTag = (value = '') => value
+    .toLowerCase()
+    .replace(/\s+/g, ' ')
+    .trim()
+    .replace(/(^|[\s/])([a-z])/g, (match, prefix, char) => `${prefix}${char.toUpperCase()}`);
 
   const boardEdits = [
     {
@@ -336,7 +376,7 @@
       subtitle: 'For travelers who want classic beauty, one perfect hotel, and days with room to breathe.',
       lensQuote: 'The lake is beautiful, but the real luxury is not rushing it.',
       image: 'assets/images/hero-lake.webp',
-      imageAlt: 'Lake Como view',
+      imageAlt: 'Villa del Balbianello on Lake Como',
       highlights: ['Private boat afternoons', 'Long lakeside lunches', 'One exceptional hotel base'],
       template: `Hello MFM team,
 
@@ -471,671 +511,772 @@ What matters most on this trip:
     }
   ];
 
-  const flapDestination = document.querySelector('[data-flap-destination]');
-  const flapMood = document.querySelector('[data-flap-mood]');
-  const flapStay = document.querySelector('[data-flap-stay]');
-  const boardNumber = document.querySelector('[data-board-number]');
-  const boardNote = document.querySelector('[data-board-note]');
-  const boardCountdown = document.querySelector('[data-board-countdown]');
-  const destinationCardTitle = document.querySelector('[data-destination-title]');
-  const destinationCardKicker = document.querySelector('[data-destination-kicker]');
-  const destinationCardSubtitle = document.querySelector('[data-destination-subtitle]');
-  const destinationCardStay = document.querySelector('[data-destination-stay]');
-  const destinationCardSeason = document.querySelector('[data-destination-season]');
-  const destinationCardBestFor = document.querySelector('[data-destination-bestfor]');
-  const destinationCardNote = document.querySelector('[data-destination-note-list]');
-  const destinationCardImage = document.querySelector('[data-destination-image]');
-  const destinationCardHighlights = document.querySelector('[data-destination-highlights]');
-  const destinationCardLensQuote = document.querySelector('[data-destination-lens-quote]');
-  const destinationCardFolio = document.querySelector('[data-destination-folio]');
-  const destinationCard = document.querySelector('[data-destination-card]');
-  const destinationCardCopy = destinationCard?.querySelector('.destination-card-copy');
-  setupFlap(flapDestination, 16);
-  setupFlap(flapMood, 16);
-  setupFlap(flapStay, 11);
-
-  let boardIndex = 0;
-  let secondsToBoardTurn = 6;
-  let boardAutoplay = !reduceMotion;
-  const boardPrevTrigger = document.querySelector('[data-departure-prev]');
-  const boardNextTrigger = document.querySelector('[data-departure-next]');
-  const boardPlayTrigger = document.querySelector('[data-departure-play]');
-  const updateBoardAutoplayUi = () => {
-    if (!boardPlayTrigger) return;
-    boardPlayTrigger.setAttribute('aria-pressed', boardAutoplay ? 'true' : 'false');
-    boardPlayTrigger.textContent = boardAutoplay ? 'Pause autoplay' : 'Resume autoplay';
-    boardPlayTrigger.classList.toggle('is-paused', !boardAutoplay);
+  /* Responsive renditions for the edit imagery (originals stay untouched). */
+  const editImages = {
+    'lake-como': { src: 'assets/images/hero/lake-como-960.webp', srcset: 'assets/images/hero/lake-como-960.webp 960w, assets/images/hero/lake-como-1440.webp 1440w', width: 2200, height: 1461 },
+    kyoto: { src: 'assets/images/edit/kyoto-evening-960.webp', srcset: 'assets/images/edit/kyoto-evening-960.webp 960w, assets/images/kyoto-evening.webp 1600w', width: 1600, height: 1067 },
+    'southern-africa': { src: 'assets/images/edit/safari-sunset-960.webp', srcset: 'assets/images/edit/safari-sunset-960.webp 960w, assets/images/safari-sunset.webp 1600w', width: 1600, height: 1066 },
+    'french-polynesia': { src: 'assets/images/edit/bora-bora-960.webp', srcset: 'assets/images/edit/bora-bora-960.webp 960w, assets/images/bora-bora.webp 1600w', width: 1600, height: 1067 },
+    whistler: { src: 'assets/images/edit/whistler-960.webp', srcset: 'assets/images/edit/whistler-960.webp 960w, assets/images/whistler.webp 1600w', width: 1600, height: 1071 },
+    santorini: { src: 'assets/images/edit/santorini-960.webp', srcset: 'assets/images/edit/santorini-960.webp 960w, assets/images/santorini.webp 1600w', width: 1600, height: 2133 }
   };
-  const animateDestinationRefresh = () => {
-    if (reduceMotion || !destinationCard) return;
-    destinationCard.classList.remove('is-refreshing');
-    window.clearTimeout(window.__mfmDepartureRefreshTimer);
-    window.cancelAnimationFrame(window.__mfmDepartureRefreshRafA || 0);
-    window.cancelAnimationFrame(window.__mfmDepartureRefreshRafB || 0);
-    window.__mfmDepartureRefreshRafA = window.requestAnimationFrame(() => {
-      window.__mfmDepartureRefreshRafB = window.requestAnimationFrame(() => {
-        destinationCard.classList.add('is-refreshing');
-      });
+
+  const voyageTemplate = (title, ship, season, embarkation, length, lead = `I would love to learn more about the ${title}.`) => `Hello MFM team,
+
+${lead}
+
+Voyage: ${title}
+Ship: ${ship}
+Seasonal window: ${season}
+Embarkation: ${embarkation}
+Length: ${length}
+
+Travelers:
+Stateroom or suite preferences:
+Flexibility around dates:
+What matters most on this trip:
+`;
+
+  const voyageEdits = [
+    {
+      key: 'mediterranean', title: 'Mediterranean Voyage', flapTitle: 'MEDITERRANEAN', ship: 'Seabourn Ovation',
+      destination: 'Mediterranean cruise', nights: '7 nights', season: 'May–September', embarkation: 'Barcelona, Spain',
+      suite: 'Veranda Suite · Category V3', subtitle: 'Timeless coasts. Storied cities. Effortless luxury.',
+      image: 'santorini', imageAlt: 'Mediterranean coast',
+      itinerary: ['Barcelona, Spain', 'Marseille, France', 'Monte Carlo, Monaco', 'Florence / Livorno, Italy', 'Rome (Civitavecchia), Italy', 'Amalfi, Italy'],
+      lensQuote: 'Let the ship handle the movement; save your energy for the places.'
+    },
+    {
+      key: 'alaska', title: 'Alaskan Passage', flapTitle: 'ALASKAN PASSAGE', ship: 'Silver Nova',
+      destination: 'Alaska cruise', nights: '7 nights', season: 'June–August', embarkation: 'Vancouver, Canada',
+      suite: 'Classic Veranda · Decks 6–8', subtitle: 'Dramatic scenery, polished service, and days that feel quietly grand.',
+      image: 'whistler', imageAlt: 'Mountain coastal passage',
+      itinerary: ['Vancouver, Canada', 'Inside Passage cruising', 'Juneau, Alaska', 'Ketchikan, Alaska', 'Skagway, Alaska', 'Glacier Bay'],
+      lensQuote: 'Choose the suite for the view, then let the days unfold outside it.'
+    },
+    {
+      key: 'fjords', title: 'Norwegian Fjords', flapTitle: 'NORWEGIAN FJORDS', ship: 'Viking Sky',
+      destination: 'Norwegian fjords cruise', nights: '10 nights', season: 'May–September', embarkation: 'Oslo, Norway',
+      suite: 'Explorer Suite · Panoramic views', subtitle: 'Crisp air, cinematic waterways, and refined Scandinavian calm.',
+      image: 'lake-como', imageAlt: 'Calm European waters and mountains for a Norwegian Fjords style sailing',
+      itinerary: ['Oslo, Norway', 'Geiranger', 'Bergen', 'Stavanger', 'Flåm', 'Scenic fjord cruising'],
+      lensQuote: 'This is a voyage where the scenery should set the pace.',
+      templateLead: 'I would love to learn more about the Norwegian Fjords sailing.'
+    },
+    {
+      key: 'caribbean', title: 'Caribbean Escape', flapTitle: 'CARIBBEAN ESCAPE', ship: 'Regent Seven Seas',
+      destination: 'Caribbean cruise', nights: '8 nights', season: 'December–April', embarkation: 'Miami, Florida',
+      suite: 'Concierge Suite · Priority shore access', subtitle: 'Sunlit water, easy elegance, and a sailing made for total exhale.',
+      image: 'french-polynesia', imageAlt: 'Tropical Caribbean water',
+      itinerary: ['Miami, Florida', 'St. Barts', 'Antigua', 'St. Lucia', 'Barbados', 'Relaxed days at sea'],
+      lensQuote: 'The right route makes it feel effortless, not scheduled.'
+    }
+  ].map((v) => ({ ...v, template: voyageTemplate(v.title, v.ship, v.season, v.embarkation, v.nights, v.templateLead) }));
+
+  const toTitleCase = (text) => text.toLowerCase().replace(/(^|[\s/·-])(\p{L})/gu, (m, sep, ch) => sep + ch.toUpperCase());
+  const departureItems = boardEdits.map((e) => ({
+    key: e.key, title: e.title, flapTitle: e.destination, flapSub: e.mood,
+    kicker: toTitleCase(e.mood), folio: 'Edit',
+    subtitle: e.subtitle,
+    facts: [['Ideal stay', e.stay.toLowerCase()], ['Best season', e.season], ['Best for', e.bestFor]],
+    listLabel: 'Why MFM likes it', list: e.highlights,
+    lensQuote: e.lensQuote, tags: e.note.split('·').map((part) => toJourneyTag(part.trim())).filter(Boolean),
+    imageAlt: e.imageAlt, ...editImages[e.key]
+  }));
+
+  const voyageItems = voyageEdits.map((v) => ({
+    key: v.key, title: v.title, flapTitle: v.flapTitle, flapSub: v.ship.toUpperCase(),
+    kicker: `Voyage · ${v.nights}`, folio: 'Voyage',
+    subtitle: v.subtitle,
+    facts: [['Season', v.season], ['Length', v.nights], ['Example ship', v.ship], ['Embarkation', v.embarkation], ['Suite direction', v.suite]],
+    listLabel: 'Itinerary', list: v.itinerary,
+    lensQuote: v.lensQuote, tags: ['Easy pacing', 'Signature moments chosen', 'Every detail handled'],
+    imageAlt: v.imageAlt, ...editImages[v.image]
+  }));
+
+  const createEditViewer = (root, items, { noun }) => {
+    if (!root || !items.length) return null;
+    const q = (sel) => root.querySelector(sel);
+    const img = q('[data-v-image]');
+    const titleRow = q('[data-v-flap-title]');
+    const subRow = q('[data-v-flap-sub]');
+    const title = q('[data-v-title]');
+    const kicker = q('[data-v-kicker]');
+    const folio = q('[data-v-folio]');
+    const ticketNo = q('[data-v-ticket]');
+    const status = q('[data-v-status]');
+    const subtitle = q('[data-v-subtitle]');
+    const facts = q('[data-v-facts]');
+    const listLabel = q('[data-v-list-label]');
+    const list = q('[data-v-list]');
+    const quote = q('[data-v-quote]');
+    const tags = q('[data-v-tags]');
+    const cta = q('[data-v-cta]');
+    const count = q('[data-v-count]');
+    const index = q('[data-v-index]');
+    const play = q('[data-v-play]');
+    const planAttr = root.dataset.planAttr || 'data-plan-destination';
+    let current = 0;
+    let gen = 0;
+    let playing = false;
+    let inView = false;
+    let timer = 0;
+
+    buildFlapRow(titleRow, Math.max(...items.map((it) => it.flapTitle.length)));
+    buildFlapRow(subRow, Math.max(...items.map((it) => it.flapSub.length)));
+
+    const indexButtons = items.map((it, i) => {
+      const li = document.createElement('li');
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'te-index-item';
+      btn.textContent = it.title;
+      btn.addEventListener('click', () => go(i, { source: 'manual' }));
+      li.appendChild(btn);
+      index?.appendChild(li);
+      return btn;
     });
-    window.__mfmDepartureRefreshTimer = window.setTimeout(() => {
-      destinationCard.classList.remove('is-refreshing');
-    }, 1260);
-  };
 
-  let destinationHasPainted = false;
-  const transitionDestinationCard = (edit) => {
-    if (!destinationCard || reduceMotion || !destinationHasPainted) {
-      applyDestinationCard(edit);
-      destinationHasPainted = true;
-      animateDestinationRefresh();
-      return;
-    }
-    window.clearTimeout(window.__mfmDepartureSwapTimer);
-    window.clearTimeout(window.__mfmDepartureRefreshTimer);
-    destinationCard.classList.remove('is-refreshing');
-    destinationCard.classList.add('is-switching-out');
-    window.__mfmDepartureSwapTimer = window.setTimeout(() => {
-      applyDestinationCard(edit);
-      destinationCard.classList.remove('is-switching-out');
-      void destinationCard.offsetWidth;
-      animateDestinationRefresh();
-    }, 210);
-  };
-
-  const toJourneyTag = (value = '') => value
-    .toLowerCase()
-    .replace(/\s+/g, ' ')
-    .trim()
-    .replace(/(^|[\s/])([a-z])/g, (match, prefix, char) => `${prefix}${char.toUpperCase()}`);
-
-  const renderDestinationNoteTags = (note = '') => {
-    if (!destinationCardNote) return;
-    const parts = String(note).split('·').map(part => part.trim()).filter(Boolean);
-    const items = (parts.length ? parts : [String(note).trim()]).filter(Boolean);
-    destinationCardNote.setAttribute('aria-label', note);
-    destinationCardNote.innerHTML = items.map(item => `<li>${toJourneyTag(item)}</li>`).join('');
-  };
-
-  const applyDestinationCard = (edit) => {
-    if (destinationCardTitle) destinationCardTitle.textContent = edit.title;
-    if (destinationCardKicker) destinationCardKicker.textContent = edit.mood;
-    if (destinationCardSubtitle) destinationCardSubtitle.textContent = edit.subtitle;
-    if (destinationCardStay) destinationCardStay.textContent = edit.stay.toLowerCase();
-    if (destinationCardSeason) destinationCardSeason.textContent = edit.season;
-    if (destinationCardBestFor) destinationCardBestFor.textContent = edit.bestFor;
-    renderDestinationNoteTags(edit.note);
-    if (destinationCardLensQuote) destinationCardLensQuote.textContent = `“${edit.lensQuote || edit.subtitle}”`;
-    if (destinationCardImage) {
-      destinationCardImage.src = edit.image;
-      destinationCardImage.alt = edit.imageAlt;
-    }
-    if (destinationCardHighlights) {
-      destinationCardHighlights.innerHTML = edit.highlights.map(item => `<li>${item}</li>`).join('');
-    }
-    const departureCta = document.querySelector('[data-plan-destination]');
-    if (departureCta) departureCta.dataset.planDestination = edit.key;
-  };
-
-  const paintBoard = (index) => {
-    const edit = boardEdits[index];
-    setFlapText(flapDestination, edit.destination, 0);
-    setFlapText(flapMood, edit.mood, 120);
-    setFlapText(flapStay, edit.stay, 240);
-    if (boardNumber) boardNumber.textContent = `EDIT ${String(index + 1).padStart(2, '0')} / ${String(boardEdits.length).padStart(2, '0')}`;
-    if (destinationCardFolio) destinationCardFolio.textContent = `MFM / EDIT ${String(index + 1).padStart(2, '0')}`;
-    if (boardNote) boardNote.textContent = edit.note;
-    transitionDestinationCard(edit);
-    secondsToBoardTurn = 6;
-    if (boardCountdown) boardCountdown.textContent = boardAutoplay ? '06' : 'PA';
-  };
-  const goToBoard = (index, manual = false) => {
-    boardIndex = (index + boardEdits.length) % boardEdits.length;
-    if (manual) boardAutoplay = false;
-    updateBoardAutoplayUi();
-    paintBoard(boardIndex);
-  };
-  window.setTimeout(() => paintBoard(0), reduceMotion ? 0 : 350);
-  updateBoardAutoplayUi();
-  if (!reduceMotion) {
-    setInterval(() => {
-      if (!boardAutoplay) return;
-      secondsToBoardTurn -= 1;
-      if (secondsToBoardTurn <= 0) {
-        boardIndex = (boardIndex + 1) % boardEdits.length;
-        paintBoard(boardIndex);
-      } else if (boardCountdown) {
-        boardCountdown.textContent = String(secondsToBoardTurn).padStart(2, '0');
-      }
-    }, 1000);
-  }
-  boardPrevTrigger?.addEventListener('click', () => goToBoard(boardIndex - 1, true));
-  boardNextTrigger?.addEventListener('click', () => goToBoard(boardIndex + 1, true));
-  boardPlayTrigger?.addEventListener('click', () => {
-    boardAutoplay = !boardAutoplay;
-    if (boardAutoplay) secondsToBoardTurn = 6;
-    updateBoardAutoplayUi();
-    if (boardCountdown) boardCountdown.textContent = boardAutoplay ? '06' : 'PA';
-  });
-
-  /* Voyage selector — Departure board visual system, list interaction preserved. */
-  const voyageCards=[...document.querySelectorAll('[data-voyage-card]')];
-  const voyageSound=document.querySelector('[data-voyage-sound]');
-  const voyageRows=[...document.querySelectorAll('[data-voyage-select]')];
-
-  const voyageEdits=[
-    {key:'mediterranean',title:'MEDITERRANEAN VOYAGE',ship:'SEABOURN OVATION',date:'MAY–SEP'},
-    {key:'alaska',title:'ALASKAN PASSAGE',ship:'SILVER NOVA',date:'JUN–AUG'},
-    {key:'fjords',title:'NORWEGIAN FJORDS',ship:'VIKING SKY',date:'MAY–SEP'},
-    {key:'caribbean',title:'CARIBBEAN ESCAPE',ship:'REGENT SEVEN SEAS',date:'DEC–APR'}
-  ];
-
-  /* Each list row uses the exact same flap renderer as the Departure board. */
-  voyageRows.forEach((row,index)=>{
-    const edit=voyageEdits[index];
-    const title=row.querySelector('[data-voyage-row-title]');
-    const ship=row.querySelector('[data-voyage-row-ship]');
-    const date=row.querySelector('[data-voyage-row-date]');
-    setupFlap(title,21);
-    setupFlap(ship,18);
-    setupFlap(date,7);
-    setFlapText(title,edit.title,0);
-    setFlapText(ship,edit.ship,70);
-    setFlapText(date,edit.date,140);
-
-    /* Dedicated overflow tracks for voyage + ship. Both use the same flap
-       renderer, but only fields that genuinely overflow are allowed to glide. */
-    [title,ship].forEach(viewport=>{
-      if (viewport && !viewport.querySelector('.voyage-flap-track')) {
-        const track=document.createElement('span');
-        track.className='voyage-flap-track';
-        [...viewport.children].forEach(tile=>track.appendChild(tile));
-        viewport.appendChild(track);
-      }
-    });
-  });
-
-  const sizeVoyageMarquees=()=>{
-    voyageRows.forEach(row=>{
-      row.querySelectorAll('[data-voyage-row-title],[data-voyage-row-ship]').forEach(viewport=>{
-        const track=viewport.querySelector('.voyage-flap-track');
-        if(!track)return;
-        track.classList.remove('is-marquee');
-        track.style.removeProperty('--marquee-distance');
-        track.style.removeProperty('--marquee-duration');
-        requestAnimationFrame(()=>{
-          const distance=Math.max(0,Math.ceil(track.scrollWidth-viewport.clientWidth));
-          if(distance>5){
-            track.style.setProperty('--marquee-distance',`${distance}px`);
-            track.style.setProperty('--marquee-duration',`${Math.max(8.2,7.2+distance/28).toFixed(1)}s`);
-            track.classList.add('is-marquee');
-          }
-        });
-      });
-    });
-  };
-  sizeVoyageMarquees();
-  window.addEventListener('resize',()=>window.requestAnimationFrame(sizeVoyageMarquees),{passive:true});
-
-  /* The board itself is the interaction. Sound was removed
-     so the selected voyage can transition as a single editorial object. */
-  const runViewTransition = (update) => {
-    if (!reduceMotion && typeof document.startViewTransition === 'function') {
-      return document.startViewTransition(update);
-    }
-    update();
-    return null;
-  };
-
-  const selectVoyage=(key)=>{
-    const update=()=>{
-      voyageRows.forEach(row=>{
-        const active=row.dataset.voyageSelect===key;
-        row.classList.toggle('is-active',active);
-        row.setAttribute('aria-selected',active?'true':'false');
-      });
-      voyageCards.forEach(card=>card.classList.toggle('is-active',card.dataset.voyageCard===key));
+    const make = (tag, text) => { const el = document.createElement(tag); el.textContent = text; return el; };
+    // Neighbour images are warmed only once the viewer is near the screen and
+    // its panel is visible, so a first visit never pays for off-screen slides.
+    let near = !('IntersectionObserver' in window);
+    const preload = (i) => {
+      if (!near || root.closest('[hidden]')) return;
+      const it = items[(i + items.length) % items.length];
+      const pre = new Image();
+      pre.decoding = 'async';
+      if (it.srcset) { pre.sizes = img?.sizes || '100vw'; pre.srcset = it.srcset; }
+      pre.src = it.src;
     };
-    runViewTransition(update);
+
+    const render = (i, { animate = false, announce = false } = {}) => {
+      current = (i + items.length) % items.length;
+      const it = items[current];
+      const myGen = (gen += 1);
+      root.dataset.current = it.key;
+      const editNo = `${it.folio} ${pad2(current + 1)}`;
+      if (title) title.textContent = it.title;
+      if (kicker) kicker.textContent = it.kicker;
+      if (folio) folio.textContent = `MFM / ${editNo}`;
+      if (ticketNo) ticketNo.textContent = `MFM ticket · ${editNo} / ${pad2(items.length)}`;
+      if (subtitle) subtitle.textContent = it.subtitle;
+      facts?.replaceChildren(...it.facts.map(([dt, dd]) => {
+        const row = document.createElement('div');
+        row.append(make('dt', dt), make('dd', dd));
+        return row;
+      }));
+      if (listLabel) listLabel.textContent = it.listLabel;
+      list?.replaceChildren(...it.list.map((item) => make('li', item)));
+      if (quote) quote.textContent = `“${it.lensQuote}”`;
+      tags?.replaceChildren(...it.tags.map((tag) => make('li', tag)));
+      if (cta) {
+        cta.setAttribute(planAttr, it.key);
+        cta.setAttribute('aria-label', `Plan this journey: ${it.title}`);
+      }
+      if (count) count.textContent = `${pad2(current + 1)} / ${pad2(items.length)}`;
+      indexButtons.forEach((btn, n) => {
+        if (n === current) btn.setAttribute('aria-current', 'true');
+        else btn.removeAttribute('aria-current');
+      });
+
+      if (img && img.getAttribute('src') !== it.src) {
+        root.classList.add('is-image-pending');
+        root.classList.remove('is-image-missing');
+        img.removeAttribute('srcset');
+        img.width = it.width;
+        img.height = it.height;
+        if (it.srcset) img.srcset = it.srcset;
+        img.src = it.src;
+        img.alt = it.imageAlt;
+        const settle = (ok) => {
+          if (gen !== myGen) return;
+          root.classList.remove('is-image-pending');
+          root.classList.toggle('is-image-missing', !ok);
+        };
+        if (img.complete && img.naturalWidth) settle(true);
+        else {
+          img.addEventListener('load', () => settle(true), { once: true });
+          img.addEventListener('error', () => settle(false), { once: true });
+        }
+      }
+
+      const motion = animate && !reduceMotion;
+      setFlapRow(titleRow, it.flapTitle, { animate: motion });
+      setFlapRow(subRow, it.flapSub, { animate: motion, delay: 90 });
+      if (announce && status) status.textContent = `${it.title}, ${current + 1} of ${items.length}`;
+      preload(current + 1);
+      preload(current - 1);
+    };
+
+    const schedule = () => {
+      window.clearTimeout(timer);
+      if (playing && inView && document.visibilityState === 'visible' && !root.closest('[hidden]')) {
+        timer = window.setTimeout(() => { render(current + 1, { animate: true }); schedule(); }, 6000);
+      }
+    };
+    const setPlaying = (on) => {
+      playing = on;
+      if (play) {
+        play.setAttribute('aria-pressed', String(on));
+        play.textContent = on ? 'Pause' : 'Play';
+        play.setAttribute('aria-label', on ? `Pause ${noun} playback` : `Play through ${noun}`);
+      }
+      schedule();
+    };
+    function go(i, { source = 'manual' } = {}) {
+      if (source === 'manual' && playing) setPlaying(false);
+      render(i, { animate: true, announce: true });
+    }
+
+    q('[data-v-prev]')?.addEventListener('click', () => go(current - 1));
+    q('[data-v-next]')?.addEventListener('click', () => go(current + 1));
+    play?.addEventListener('click', () => {
+      setPlaying(!playing);
+      if (playing) render(current + 1, { animate: true });
+    });
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver((entries) => {
+        inView = entries.some((entry) => entry.isIntersecting);
+        schedule();
+      }, { threshold: 0.2 }).observe(root);
+      new IntersectionObserver((entries, observer) => {
+        if (!entries.some((entry) => entry.isIntersecting)) return;
+        near = true;
+        observer.disconnect();
+        preload(current + 1);
+        preload(current - 1);
+      }, { rootMargin: '600px 0px' }).observe(root);
+    }
+    document.addEventListener('visibilitychange', schedule);
+
+    // First paint: static, no motion, no announcement.
+    render(0);
+    setPlaying(false);
+    return { render, stop: () => setPlaying(false), schedule, get current() { return items[current]; } };
   };
 
-  voyageRows.forEach(row=>row.addEventListener('click',()=>selectVoyage(row.dataset.voyageSelect)));
-  selectVoyage('mediterranean');
+  const departureViewer = createEditViewer(document.querySelector('[data-viewer="departures"]'), departureItems, { noun: 'departures' });
+  const voyageViewer = createEditViewer(document.querySelector('[data-viewer="voyages"]'), voyageItems, { noun: 'voyages' });
 
-  /* Curated Edit toggle */
+  /* Departure / Voyages tabs — WAI-ARIA tabs with automatic activation. */
   const editTabs = [...document.querySelectorAll('[data-edit-trigger]')];
   const editViews = [...document.querySelectorAll('[data-edit-view]')];
-  const travelEditSection = document.querySelector('.travel-edit');
-  const travelEditTitle = document.getElementById('travel-edit-title');
-  const travelEditLead = document.querySelector('.travel-edit-lead');
-  const editHeadingCopy = {
-    departures: {
-      title: 'The Departure <em>Edit</em>',
-      lead: 'Thoughtfully paced destinations, simplified beautifully. Browse the departure board, pause when something catches your eye, and let MFM handle the details.'
-    },
-    voyages: {
-      title: 'Voyages worth <em>remembering.</em>',
-      lead: 'Seasonal voyage directions for travelers who value ease, clarity, and beautifully handled details. Choose an idea and open its private MFM brief below.'
-    }
-  };
-  const setEditView = (viewKey) => {
-    editTabs.forEach(tab => {
+  const setEditView = (viewKey, { focus = false } = {}) => {
+    editTabs.forEach((tab) => {
       const active = tab.dataset.editTrigger === viewKey;
-      tab.classList.toggle('is-active', active);
       tab.setAttribute('aria-selected', active ? 'true' : 'false');
+      tab.tabIndex = active ? 0 : -1;
+      if (active && focus) tab.focus();
     });
-    editViews.forEach(view => {
-      const active = view.dataset.editView === viewKey;
-      view.classList.toggle('is-active', active);
-      view.hidden = !active;
-      view.classList.remove('is-panel-entering');
-    });
-    travelEditSection?.classList.toggle('is-voyages-view', viewKey === 'voyages');
-    travelEditSection?.classList.toggle('is-departures-view', viewKey === 'departures');
-    if (travelEditTitle && editHeadingCopy[viewKey]) travelEditTitle.innerHTML = editHeadingCopy[viewKey].title;
-    if (travelEditLead && editHeadingCopy[viewKey]) travelEditLead.textContent = editHeadingCopy[viewKey].lead;
+    editViews.forEach((view) => { view.hidden = view.dataset.editView !== viewKey; });
+    (viewKey === 'voyages' ? departureViewer : voyageViewer)?.stop();
   };
-  editTabs.forEach(tab => tab.addEventListener('click', () => setEditView(tab.dataset.editTrigger || 'departures')));
-  setEditView(document.querySelector('[data-edit-trigger].is-active')?.dataset.editTrigger || 'departures');
-
-  /* Maddy Lens — exact uploaded 20-page magazine rendered at 200 DPI.
-     Desktop pairs the cover by itself, then 02/03, 04/05 ... 18/19, with page 20 closing the issue.
-     Mobile presents every page individually. */
-  const lookbookPageSources = Array.from({ length: 20 }, (_, idx) => {
-    const pageNo = String(idx + 1).padStart(2, '0');
-    return `assets/lookbook/pages/page-${pageNo}.webp`;
+  editTabs.forEach((tab, i) => {
+    tab.addEventListener('click', () => setEditView(tab.dataset.editTrigger));
+    tab.addEventListener('keydown', (event) => {
+      const last = editTabs.length - 1;
+      const map = { ArrowRight: i === last ? 0 : i + 1, ArrowLeft: i === 0 ? last : i - 1, Home: 0, End: last };
+      if (!(event.key in map)) return;
+      event.preventDefault();
+      setEditView(editTabs[map[event.key]].dataset.editTrigger, { focus: true });
+    });
   });
-  const lookbookPages = lookbookPageSources.map((src, idx) =>
-    `<div class="pdf-page"><img src="${src}" alt="Maddy Lens Issue 01 page ${idx + 1}" draggable="false" decoding="async" loading="lazy"></div>`
-  );
+  setEditView('departures');
 
-  /* Keep the original lossless artwork, but warm only the pages the
-     reader is likely to turn to next. This improves perceived opening/turn speed
-     without softening the magazine or front-loading all 20 high-resolution pages. */
-  const warmedLookbookPages = new Set();
-  const warmLookbookPages = (indexes = []) => {
-    indexes.forEach((idx) => {
-      if (idx < 0 || idx >= lookbookPageSources.length || warmedLookbookPages.has(idx)) return;
-      warmedLookbookPages.add(idx);
-      const image = new Image();
-      image.decoding = 'async';
-      image.src = lookbookPageSources[idx];
-      image.decode?.().catch(() => {});
-    });
-  };
+  /* ---------------------------------------------------------------------
+     Maddy Lens reader. The section shows a static cover; the 20-page issue
+     opens in a dialog: spreads on wider screens, single pages on phones.
+     Only the visible pages are rendered and only the adjacent pages are
+     warmed. Reader renditions (1200 px) replace the 1.3 MB originals; the
+     original PDF is fetched only if the visitor chooses it.
+     --------------------------------------------------------------------- */
+  const lensModal = document.querySelector('[data-lookbook-modal]');
+  const LENS_TOTAL = 20;
+  const readerSrc = (n) => `assets/lookbook/reader/page-${pad2(n + 1)}.webp`;
+  const singlePageQuery = window.matchMedia('(max-width: 767px)');
+  const spreadUnits = [[null, 0]];
+  for (let p = 1; p < LENS_TOTAL; p += 2) spreadUnits.push([p, p + 1 < LENS_TOTAL ? p + 1 : null]);
+  const pageUnits = Array.from({ length: LENS_TOTAL }, (_, i) => [i]);
+  const readerUnits = () => (singlePageQuery.matches ? pageUnits : spreadUnits);
 
-  const lookbookSection = document.querySelector('#lookbook');
-  if ('IntersectionObserver' in window && lookbookSection) {
-    const lookbookWarmObserver = new IntersectionObserver((entries, observer) => {
-      if (!entries.some((entry) => entry.isIntersecting)) return;
-      warmLookbookPages([0, 1, 2, 3]);
-      observer.disconnect();
-    }, { rootMargin: '650px 0px' });
-    lookbookWarmObserver.observe(lookbookSection);
-  } else {
-    warmLookbookPages([0, 1, 2]);
-  }
+  if (lensModal) {
+    /* Page turning follows the Bible Adventures "Read With Me" reader
+       (bible-adventures-web: src/lib/read/controller.ts + page-curl.ts +
+       curl-renderer.ts): a physical sheet that buttons/keys/taps turn on their
+       own, that a finger or mouse can grab and pull, and that either completes
+       or falls back on release. The WebGL curl (assets/js/lens-curl.js, loaded
+       on first open) only draws while a sheet moves; resting pages are always
+       the crisp <img> elements. Without WebGL a CSS hinge turn runs the same
+       timeline; with reduced motion the page simply changes with a short fade. */
+    const stageEl = lensModal.querySelector('.lb-stage');
+    const spreadEl = lensModal.querySelector('[data-reader-spread]');
+    const leftEl = lensModal.querySelector('[data-reader-left]');
+    const rightEl = lensModal.querySelector('[data-reader-right]');
+    const countEl = lensModal.querySelector('[data-reader-count]');
+    const progressEl = lensModal.querySelector('[data-reader-progress]');
+    const statusEl = lensModal.querySelector('[data-reader-status]');
+    const prevBtn = lensModal.querySelector('[data-reader-prev]');
+    const nextBtn = lensModal.querySelector('[data-reader-next]');
+    const closeBtn = lensModal.querySelector('[data-close-lookbook]');
+    const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const reduced = () => motionQuery.matches;
 
-  const blankLookbookPage = `<div class="pdf-page pdf-page--blank" aria-hidden="true"></div>`;
-  const spreads = [{ left: blankLookbookPage, right: lookbookPages[0] }];
-  for (let i = 1; i < lookbookPages.length; i += 2) {
-    spreads.push({
-      left: lookbookPages[i],
-      right: lookbookPages[i + 1] || blankLookbookPage
-    });
-  }
+    // Bible Adventures timings and feel (controller.ts).
+    const PAGE_TURN_MS = 820;
+    const PAGE_STIFFNESS = 0.16;
+    const TURN_THRESHOLD = 0.28;
+    const FLICK_SPEED = 0.35; // px per ms
 
-  const clamp01 = (value) => Math.max(0, Math.min(1, value));
-  const sineEase = (value) => .5 - .5 * Math.cos(Math.PI * clamp01(value));
+    let unitIndex = 0;
+    let opener = null;
+    let closeTimer = 0;
+    let pageW = 1;
+    let pageH = 1;
+    let sheet = null;
+    let animation = null;
+    let queue = [];
+    let inflight = null; // index the current turn is heading to
+    let pending = false;
+    let gesture = null;
+    let drawQueued = false;
+    let renderer = null;
+    let curlRequested = false;
 
-  /* Flexible paper curl. The turning sheet is split into narrow vertical strips.
-     Each strip follows the strip before it, so the outer edge leads and the
-     bend travels toward the spine instead of the whole page rotating as a card. */
-  const animatePaperCurl = ({ sheet, pageWidth, frontMarkup, backMarkup, direction, singlePage, done }) => {
-    const sliceCount = Math.max(14, Math.min(20, Math.round(pageWidth / 38)));
-    const sliceWidth = pageWidth / sliceCount;
-    const fragment = document.createDocumentFragment();
-    const slices = [];
+    // The moving sheet: WebGL canvas, plus the CSS hinge used when WebGL is missing.
+    const canvas = document.createElement('canvas');
+    canvas.className = 'lb-curl';
+    canvas.setAttribute('aria-hidden', 'true');
+    const hinge = document.createElement('div');
+    hinge.className = 'lb-hinge';
+    hinge.setAttribute('aria-hidden', 'true');
+    hinge.innerHTML = '<div class="lb-hinge-face lb-hinge-front"></div><div class="lb-hinge-face lb-hinge-back"></div>';
+    spreadEl.append(hinge, canvas);
+    const hingeFront = hinge.children[0];
+    const hingeBack = hinge.children[1];
 
-    sheet.replaceChildren();
-    sheet.style.left = singlePage ? '0' : '50%';
-    sheet.style.width = `${pageWidth}px`;
-    sheet.classList.add('is-active', 'is-paper-curl');
-
-    for (let i = 0; i < sliceCount; i += 1) {
-      const strip = document.createElement('div');
-      strip.className = 'paper-slice';
-      strip.style.width = `${sliceWidth + 1.2}px`;
-
-      const front = document.createElement('div');
-      front.className = 'curl-face curl-face--front';
-      const frontContent = document.createElement('div');
-      frontContent.className = 'curl-page-content curl-page-content--right';
-      frontContent.style.width = `${pageWidth}px`;
-      frontContent.style.left = `${-(i * sliceWidth)}px`;
-      frontContent.innerHTML = frontMarkup;
-      front.appendChild(frontContent);
-
-      const back = document.createElement('div');
-      back.className = 'curl-face curl-face--back';
-      const backContent = document.createElement('div');
-      backContent.className = `curl-page-content ${singlePage ? 'curl-page-content--right' : 'curl-page-content--left'}`;
-      backContent.style.width = `${pageWidth}px`;
-      // Backside is sampled in reverse from the spine toward the outer edge.
-      backContent.style.left = `${-(pageWidth - ((i + 1) * sliceWidth))}px`;
-      backContent.innerHTML = backMarkup;
-      back.appendChild(backContent);
-
-      strip.append(front, back);
-      fragment.appendChild(strip);
-      slices.push(strip);
-    }
-    sheet.appendChild(fragment);
-
-    const draw = (paperProgress) => {
-      let x = 0;
-      let z = 0;
-      for (let i = 0; i < slices.length; i += 1) {
-        const u = (i + .5) / slices.length;
-        // The outer edge starts first; the spine follows a fraction later.
-        const delay = (1 - u) * .13;
-        const local = clamp01((paperProgress - delay) / (1 - delay));
-        const eased = sineEase(local);
-        const angle = -180 * eased;
-        const radians = angle * Math.PI / 180;
-        const lift = -2.45 * Math.sin(Math.PI * eased) * Math.sin(Math.PI * u);
-        const shade = Math.sin(Math.PI * eased);
-
-        const strip = slices[i];
-        strip.style.setProperty('--curl-shade', shade.toFixed(3));
-        strip.style.transform = `translate3d(${x.toFixed(3)}px,${lift.toFixed(3)}px,${z.toFixed(3)}px) rotateY(${angle.toFixed(3)}deg)`;
-
-        x += sliceWidth * Math.cos(radians);
-        z += -sliceWidth * Math.sin(radians);
+    /* Page images: one decoded <img> per page, shared by the slot that shows it
+       and the curl texture, so a page is fetched once and never flashes. */
+    const pageImages = new Map();
+    const pageImage = (n) => {
+      let img = pageImages.get(n);
+      if (!img) {
+        img = new Image();
+        img.decoding = 'async';
+        img.draggable = false;
+        img.alt = `Maddy Lens Issue 01, page ${n + 1} of ${LENS_TOTAL}`;
+        img.width = 1200;
+        img.height = 1553;
+        img.src = readerSrc(n);
+        img.ready = img.decode().then(() => true, () => false);
+        pageImages.set(n, img);
       }
+      return img;
+    };
+    const isLoaded = (n) => n == null || (pageImages.has(n) && pageImages.get(n).complete && pageImages.get(n).naturalWidth > 0);
+    let paperTexture = null;
+    const paper = () => {
+      if (!paperTexture) {
+        paperTexture = document.createElement('canvas');
+        paperTexture.width = 4; paperTexture.height = 4;
+        const ctx = paperTexture.getContext('2d');
+        ctx.fillStyle = '#f8f4ec'; ctx.fillRect(0, 0, 4, 4);
+      }
+      return paperTexture;
+    };
+    const texture = (n) => (n == null ? paper() : pageImage(n));
+
+    const fillPage = (el, n) => {
+      if (n == null) el.replaceChildren();
+      else el.replaceChildren(pageImage(n));
+      el.classList.toggle('is-blank', n == null);
     };
 
-    if (reduceMotion) {
-      draw(direction === 'next' ? 1 : 0);
-      done();
-      return;
-    }
+    const single = () => singlePageQuery.matches;
+    const describe = (i) => {
+      const unit = readerUnits()[i];
+      if (single()) return `Page ${pad2(unit[0] + 1)} of ${LENS_TOTAL}`;
+      const n = `Spread ${pad2(i + 1)} of ${pad2(spreadUnits.length)}`;
+      if (unit[0] == null) return `${n} · Cover`;
+      if (unit[1] == null) return `${n} · Page ${unit[0] + 1}`;
+      return `${n} · Pages ${unit[0] + 1}–${unit[1] + 1}`;
+    };
+    /* Chrome follows where the reader is heading, so rapid turns never show a stale count. */
+    const paintChrome = (i) => {
+      const units = readerUnits();
+      countEl.textContent = describe(i);
+      progressEl.style.transform = `scaleX(${(i + 1) / units.length})`;
+      const read = (i + 1) / units.length;
+      spreadEl.style.setProperty('--stack-left', `${Math.round(1 + 5 * read)}px`);
+      spreadEl.style.setProperty('--stack-right', `${Math.round(1 + 5 * (1 - read))}px`);
+      const noun = single() ? 'page' : 'spread';
+      prevBtn.setAttribute('aria-label', `Previous ${noun}`);
+      nextBtn.setAttribute('aria-label', `Next ${noun}`);
+      prevBtn.disabled = i === 0;
+      nextBtn.disabled = i === units.length - 1;
+    };
+    const renderView = () => {
+      const unit = readerUnits()[unitIndex];
+      spreadEl.classList.toggle('is-single', single());
+      if (single()) { leftEl.replaceChildren(); fillPage(rightEl, unit[0]); }
+      else { fillPage(leftEl, unit[0]); fillPage(rightEl, unit[1]); }
+    };
+    /* Deferred loading: what is on screen and the next turn's pages now; the
+       previous view once the browser is idle. Nothing else is fetched. */
+    const preload = () => {
+      const units = readerUnits();
+      const at = (i) => (units[i] || []).filter((n) => n != null);
+      [...at(unitIndex), ...at(unitIndex + 1)].forEach(pageImage);
+      const idle = window.requestIdleCallback || ((fn) => window.setTimeout(fn, 300));
+      idle(() => { if (!lensModal.hidden) at(unitIndex - 1).forEach(pageImage); });
+    };
+    const settled = ({ announce = true } = {}) => {
+      paintChrome(unitIndex);
+      if (announce && statusEl) statusEl.textContent = describe(unitIndex);
+      preload();
+    };
 
-    const duration = 3650;
-    const from = direction === 'next' ? 0 : 1;
-    const to = direction === 'next' ? 1 : 0;
-    const started = performance.now();
+    // ——— Geometry (controller.ts applyGeometry) ———
+    const applyGeometry = () => {
+      const box = spreadEl.getBoundingClientRect();
+      pageW = Math.max(1, single() ? box.width : box.width / 2);
+      pageH = Math.max(1, box.height);
+      const cw = pageW * 2.3;
+      const ch = pageH * 1.4;
+      canvas.style.width = `${cw}px`;
+      canvas.style.height = `${ch}px`;
+      canvas.style.left = `${(single() ? 0 : pageW) - pageW * 1.15}px`;
+      canvas.style.top = `${-pageH * 0.2}px`;
+      hinge.style.width = `${pageW}px`;
+      hinge.style.left = `${single() ? 0 : pageW}px`;
+      renderer?.resize(cw, ch);
+    };
 
-    const frame = (now) => {
-      const raw = clamp01((now - started) / duration);
-      // Long, gentle acceleration/deceleration like a soft magazine page.
-      const motion = sineEase(raw);
-      const paperProgress = from + (to - from) * motion;
-      draw(paperProgress);
-      if (raw < 1) {
-        requestAnimationFrame(frame);
+    const ensureCurl = () => {
+      if (curlRequested || reduced()) return;
+      curlRequested = true;
+      const start = () => {
+        if (renderer || !window.MFMPageCurl) return;
+        renderer = window.MFMPageCurl.CurlRenderer.create(canvas);
+        lensModal.dataset.flip = renderer ? 'curl' : 'hinge';
+        if (!lensModal.hidden) applyGeometry();
+      };
+      if (window.MFMPageCurl) { start(); return; }
+      const script = document.createElement('script');
+      script.src = 'assets/js/lens-curl.js';
+      script.async = true;
+      script.onload = start;
+      script.onerror = () => { lensModal.dataset.flip = 'hinge'; };
+      document.head.appendChild(script);
+    };
+
+    // ——— The moving sheet (controller.ts drawSheet / beginSheet / endSheet) ———
+    const curl = () => window.MFMPageCurl;
+    const hingeFace = (el, source) => {
+      el.style.backgroundImage = source instanceof HTMLImageElement ? `url("${source.currentSrc || source.src}")` : '';
+      el.classList.toggle('is-paper', !(source instanceof HTMLImageElement));
+    };
+    const drawSheet = (s) => {
+      const fold = curl().computeFold(s.grabY, s.q[0], s.q[1], pageW, pageH, pageW * PAGE_STIFFNESS);
+      s.progress = fold ? fold.progress : (s.q[0] < 0 ? 1 : 0);
+      if (renderer && !renderer.lost) {
+        renderer.draw(
+          { spineX: pageW * 1.15, topY: pageH * 0.2, width: pageW, height: pageH, shadowFrom: s.turn.shadow[0], shadowTo: s.turn.shadow[1] },
+          s.turn.faces, fold, Math.max(pageW * 2, pageH) * 2.2
+        );
       } else {
-        window.setTimeout(done, 34);
+        hinge.style.transform = `rotateY(${-180 * s.progress}deg)`;
+        hinge.style.setProperty('--shade', String(Math.sin(Math.PI * s.progress) * 0.35));
       }
     };
-    draw(from);
-    requestAnimationFrame(frame);
-  };
-
-  const createBook = ({ root, countEl, progressEl, loop = false, auto = false }) => {
-    if (!root) return null;
-    const left = root.querySelector('[data-book-left]');
-    const right = root.querySelector('[data-book-right]');
-    const sheet = root.querySelector('[data-turning-sheet]');
-    left.classList.add('book-page--pdf');
-    right.classList.add('book-page--pdf');
-    let index = 0;
-    let turning = false;
-    let autoTimer = null;
-    let autoPaused = false;
-
-    const singlePageMode = () => window.matchMedia('(max-width: 600px)').matches;
-    const totalItems = () => singlePageMode() ? lookbookPages.length : spreads.length;
-
-    const updateMeta = () => {
-      const total = totalItems();
-      if (countEl) countEl.textContent = `${String(index + 1).padStart(2, '0')} / ${String(total).padStart(2, '0')}`;
-      if (progressEl) progressEl.style.width = `${((index + 1) / total) * 100}%`;
+    const beginSheet = (turn, grabY) => {
+      const s = { turn, grabY, q: curl().restTarget(turn.startTurned, pageW, grabY), progress: 0 };
+      if (renderer && !renderer.lost) renderer.prepare(turn.faces);
+      else { hingeFace(hingeFront, turn.faces.front); hingeFace(hingeBack, turn.faces.back); }
+      // Draw the sheet exactly over the resting page, THEN reveal what is under it, in one frame.
+      drawSheet(s);
+      lensModal.dataset.turning = 'true';
+      turn.under();
+      sheet = s;
+      return s;
+    };
+    const endSheet = (s, completed) => {
+      if (completed) s.turn.done(); else s.turn.revert();
+      delete lensModal.dataset.turning;
+      renderer?.clear();
+      hinge.style.transform = '';
+      if (sheet === s) sheet = null;
+    };
+    const tween = (duration, step, done) => {
+      const start = performance.now();
+      let raf = 0;
+      let over = false;
+      const finish = () => {
+        if (over) return;
+        over = true;
+        cancelAnimationFrame(raf);
+        step(1);
+        animation = null;
+        done();
+      };
+      const frame = (now) => {
+        const t = Math.min(1, (now - start) / duration);
+        if (t >= 1) return finish();
+        step(t);
+        raf = requestAnimationFrame(frame);
+      };
+      raf = requestAnimationFrame(frame);
+      animation = { finish };
+    };
+    const autoTurn = (turn, after) => {
+      const grabY = pageH * 0.9;
+      const s = beginSheet(turn, grabY);
+      tween(PAGE_TURN_MS, (t) => {
+        s.q = curl().autoTurnTarget(turn.startTurned ? 1 - t : t, pageW, pageH, grabY);
+        drawSheet(s);
+      }, () => { endSheet(s, true); after(); });
+    };
+    const release = (s, completed, after) => {
+      const from = s.q;
+      const turnedOver = s.turn.startTurned ? !completed : completed;
+      const to = curl().restTarget(turnedOver, pageW, s.grabY);
+      const distance = Math.hypot(to[0] - from[0], to[1] - from[1]);
+      const duration = 160 + (380 * distance) / (pageW * 2);
+      tween(duration, (t) => {
+        const e = 1 - (1 - t) ** 3;
+        s.q = [from[0] + (to[0] - from[0]) * e, from[1] + (to[1] - from[1]) * e];
+        drawSheet(s);
+      }, () => { endSheet(s, completed); after(completed); });
     };
 
-    const paint = (at = index) => {
-      const total = totalItems();
-      index = Math.max(0, Math.min(total - 1, at));
-      if (singlePageMode()) {
-        left.innerHTML = '';
-        right.innerHTML = lookbookPages[index];
-      } else {
-        left.innerHTML = spreads[index].left;
-        right.innerHTML = spreads[index].right;
-      }
-      updateMeta();
-    };
-
-    const warmBookAround = (itemIndex) => {
-      if (singlePageMode()) {
-        warmLookbookPages([itemIndex, itemIndex + 1, itemIndex + 2]);
-      } else {
-        const pageStart = itemIndex === 0 ? 0 : 1 + ((itemIndex - 1) * 2);
-        warmLookbookPages([pageStart, pageStart + 1, pageStart + 2, pageStart + 3]);
-      }
-    };
-
-    const getTarget = (direction) => {
-      const total = totalItems();
-      let target = index + (direction === 'next' ? 1 : -1);
-      if (loop) target = (target + total) % total;
-      if (target < 0 || target >= total) return null;
-      return target;
-    };
-
-    const finishTurn = (target) => {
-      index = target;
-      paint(index);
-      sheet.classList.remove('is-active', 'is-paper-curl');
-      sheet.replaceChildren();
-      sheet.removeAttribute('style');
-      turning = false;
-      warmBookAround(index);
-    };
-
-    const turn = (direction = 'next') => {
-      if (turning) return false;
-      const target = getTarget(direction);
-      if (target === null) return false;
-      turning = true;
-      warmBookAround(target);
-
-      const singlePage = singlePageMode();
-
-      /* Mobile performance path: phones use a restrained editorial page
-         transition instead of reproducing the magazine page across 14–20 3D
-         slices. Desktop keeps the signature flexible paper curl. */
-      if (singlePage) {
-        /* Mobile clarity safeguard: a finished Web Animation with fill:forwards
-           can keep contributing its old opacity/transform after the incoming
-           animation ends. That occasionally left the settled page at ~28%
-           opacity, which looked like a blurred low-resolution render. Always
-           cancel stale animations and explicitly restore the settled page. */
-        const resetMobilePageVisual = () => {
-          right.getAnimations?.().forEach((animation) => animation.cancel());
-          right.style.opacity = '1';
-          right.style.transform = 'none';
-          right.style.filter = 'none';
+    // ——— Turning pages (controller.ts pageTurn) ———
+    const pageTurn = (dir) => {
+      const units = readerUnits();
+      const a = units[unitIndex];
+      const b = units[unitIndex + dir];
+      if (!single()) {
+        const shadow = [-pageW, pageW];
+        if (dir > 0) return {
+          faces: { front: texture(a[1]), back: texture(b[0]) }, startTurned: false, shadow,
+          under: () => fillPage(rightEl, b[1]), done: () => fillPage(leftEl, b[0]), revert: () => fillPage(rightEl, a[1]),
         };
-        if (reduceMotion || typeof right.animate !== 'function') {
-          resetMobilePageVisual();
-          finishTurn(target);
-          resetMobilePageVisual();
-          return true;
-        }
-        resetMobilePageVisual();
-        const outX = direction === 'next' ? '-3.5%' : '3.5%';
-        const inX = direction === 'next' ? '3.5%' : '-3.5%';
-        const out = right.animate([
-          { opacity: 1, transform: 'translateX(0) scale(1)' },
-          { opacity: .28, transform: `translateX(${outX}) scale(.992)` }
-        ], { duration: 210, easing: 'cubic-bezier(.4,0,.6,1)', fill: 'both' });
-        out.finished.then(() => {
-          out.cancel();
-          index = target;
-          paint(index);
-          const incoming = right.animate([
-            { opacity: .3, transform: `translateX(${inX}) scale(.992)` },
-            { opacity: 1, transform: 'translateX(0) scale(1)' }
-          ], { duration: 330, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'both' });
-          incoming.finished
-            .catch(() => {})
-            .finally(() => {
-              incoming.cancel();
-              resetMobilePageVisual();
-              turning = false;
-            });
-        }).catch(() => {
-          resetMobilePageVisual();
-          finishTurn(target);
-          resetMobilePageVisual();
-        });
-        return true;
+        return {
+          faces: { front: texture(b[1]), back: texture(a[0]) }, startTurned: true, shadow,
+          under: () => fillPage(leftEl, b[0]), done: () => fillPage(rightEl, b[1]), revert: () => fillPage(leftEl, a[0]),
+        };
       }
+      const shadow = [0, pageW];
+      if (dir > 0) return {
+        faces: { front: texture(a[0]), back: null }, startTurned: false, shadow,
+        under: () => fillPage(rightEl, b[0]), done: () => {}, revert: () => fillPage(rightEl, a[0]),
+      };
+      return {
+        faces: { front: texture(b[0]), back: null }, startTurned: true, shadow,
+        under: () => {}, done: () => fillPage(rightEl, b[0]), revert: () => {},
+      };
+    };
+    const turnPages = (dir) => {
+      const units = readerUnits();
+      return [...units[unitIndex], ...units[unitIndex + dir]].filter((n) => n != null);
+    };
+    const canTurn = (dir) => { const t = unitIndex + dir; return t >= 0 && t < readerUnits().length; };
 
-      const pageWidth = Math.max(1, right.getBoundingClientRect().width);
-      let frontMarkup;
-      let backMarkup;
+    /* Where the reader will end up once every queued turn has run (bounded like real turns). */
+    const projected = () => {
+      let i = inflight ?? unitIndex;
+      const last = readerUnits().length - 1;
+      for (const d of queue) i = Math.min(last, Math.max(0, i + d));
+      return i;
+    };
+    const drain = () => {
+      if (!queue.length) return;
+      const next = queue.shift();
+      // A backlog settles instantly; only the last requested turn is animated.
+      go(next, { instant: queue.length > 0 });
+    };
+    const arrive = (dir) => {
+      unitIndex += dir;
+      inflight = null;
+      if (!queue.length) settled(); else paintChrome(projected());
+      drain();
+    };
+    const fade = () => spreadEl.animate?.([{ opacity: 0.55 }, { opacity: 1 }], { duration: 180, easing: 'ease-out' });
 
-      if (singlePage) {
-        if (direction === 'next') {
-          frontMarkup = lookbookPages[index];
-          backMarkup = lookbookPages[target];
-          right.innerHTML = lookbookPages[target];
-        } else {
-          frontMarkup = lookbookPages[target];
-          backMarkup = lookbookPages[index];
-        }
-      } else if (direction === 'next') {
-        frontMarkup = spreads[index].right;
-        backMarkup = spreads[target].left;
-        right.innerHTML = spreads[target].right;
-      } else {
-        frontMarkup = spreads[target].right;
-        backMarkup = spreads[index].left;
-        left.innerHTML = spreads[target].left;
+    /* One turn per request. A request during a turn finishes the current turn
+       at once and queues the next, so rapid clicks or direction changes land on
+       exactly the page asked for, with no skipped or doubled turns. */
+    async function go(dir, { instant = false } = {}) {
+      if (lensModal.hidden) return;
+      if (animation || sheet || pending) {
+        if (queue.length < 24) queue.push(dir);
+        paintChrome(projected());
+        animation?.finish();
+        return;
       }
-
-      animatePaperCurl({
-        sheet,
-        pageWidth,
-        frontMarkup,
-        backMarkup,
-        direction,
-        singlePage,
-        done: () => finishTurn(target)
-      });
-      return true;
-    };
-
-    const startAuto = () => {
-      if (!auto || reduceMotion || autoTimer) return;
-      autoTimer = window.setInterval(() => {
-        if (!autoPaused && !turning && document.visibilityState === 'visible') turn('next');
-      }, 11800);
-    };
-    const stopAuto = () => {
-      if (autoTimer) window.clearInterval(autoTimer);
-      autoTimer = null;
-    };
-    const pauseAuto = (value) => { autoPaused = value; };
-    const setIndex = (nextIndex) => paint(nextIndex);
-    const getIndex = () => index;
-
-    paint(0);
-    startAuto();
-
-    let touchX = null;
-    root.addEventListener('touchstart', (event) => {
-      touchX = event.changedTouches[0]?.clientX ?? null;
-    }, { passive: true });
-    root.addEventListener('touchend', (event) => {
-      if (touchX === null) return;
-      const endX = event.changedTouches[0]?.clientX ?? touchX;
-      const delta = endX - touchX;
-      touchX = null;
-      if (Math.abs(delta) > 44) turn(delta < 0 ? 'next' : 'prev');
-    }, { passive: true });
-
-    return { turn, setIndex, getIndex, pauseAuto, stopAuto, startAuto, paint };
-  };
-
-  const previewBookRoot = document.querySelector('[data-book-preview]');
-
-  const previewBook = createBook({
-    root: previewBookRoot,
-    countEl: document.querySelector('[data-book-count]'),
-    progressEl: document.querySelector('[data-book-progress]'),
-    loop: true,
-    auto: true
-  });
-  const previewWrap = document.querySelector('[data-book-preview-wrap]');
-  previewWrap?.addEventListener('mouseenter', () => previewBook?.pauseAuto(true));
-  previewWrap?.addEventListener('mouseleave', () => previewBook?.pauseAuto(false));
-  previewWrap?.addEventListener('focusin', () => previewBook?.pauseAuto(true));
-  previewWrap?.addEventListener('focusout', () => previewBook?.pauseAuto(false));
-
-  /* Full lookbook modal: manual page turning */
-  const modal = document.querySelector('[data-lookbook-modal]');
-  const modalBook = createBook({
-    root: document.querySelector('[data-book-modal]'),
-    countEl: document.querySelector('[data-modal-count]'),
-    progressEl: document.querySelector('[data-modal-progress]'),
-    loop: false,
-    auto: false
-  });
-  const openButtons = document.querySelectorAll('[data-open-lookbook]');
-  const closeButtons = document.querySelectorAll('[data-close-lookbook]');
-  const modalPrev = document.querySelector('[data-modal-prev]');
-  const modalNext = document.querySelector('[data-modal-next]');
-
-  const openModal = () => {
-    if (!modal) return;
-    previewBook?.pauseAuto(true);
-    modalBook?.setIndex(previewBook?.getIndex() || 0);
-    modal.classList.add('is-open');
-    modal.setAttribute('aria-hidden', 'false');
-    document.body.classList.add('modal-open');
-    window.setTimeout(() => modal.querySelector('[data-close-lookbook]')?.focus(), 100);
-  };
-  const closeModal = () => {
-    if (!modal) return;
-    modal.classList.remove('is-open');
-    modal.setAttribute('aria-hidden', 'true');
-    document.body.classList.remove('modal-open');
-    previewBook?.pauseAuto(false);
-  };
-  openButtons.forEach(btn => btn.addEventListener('click', openModal));
-  closeButtons.forEach(btn => btn.addEventListener('click', closeModal));
-  modalPrev?.addEventListener('click', () => modalBook?.turn('prev'));
-  modalNext?.addEventListener('click', () => modalBook?.turn('next'));
-
-  document.addEventListener('keydown', (e) => {
-    if (!modal?.classList.contains('is-open')) return;
-    if (e.key === 'Escape') closeModal();
-    if (e.key === 'ArrowRight') modalBook?.turn('next');
-    if (e.key === 'ArrowLeft') modalBook?.turn('prev');
-  });
-
-
-  let lookbookWasSingle = window.matchMedia('(max-width: 600px)').matches;
-  window.addEventListener('resize', () => {
-    const nowSingle = window.matchMedia('(max-width: 600px)').matches;
-    if (nowSingle !== lookbookWasSingle) {
-      lookbookWasSingle = nowSingle;
-      previewBook?.setIndex(0);
-      modalBook?.setIndex(0);
+      if (!canTurn(dir)) { if (!queue.length) settled({ announce: false }); drain(); return; }
+      inflight = unitIndex + dir;
+      paintChrome(queue.length ? projected() : inflight);
+      const pages = turnPages(dir);
+      if (!pages.every(isLoaded)) {
+        pending = true;
+        lensModal.dataset.waiting = 'true';
+        await Promise.all(pages.map((n) => pageImage(n).ready));
+        delete lensModal.dataset.waiting;
+        pending = false;
+        if (lensModal.hidden) return;
+      }
+      const turn = pageTurn(dir);
+      if (instant || reduced() || !curl()) {
+        turn.under(); turn.done();
+        if (reduced()) fade();
+        arrive(dir);
+        return;
+      }
+      autoTurn(turn, () => arrive(dir));
     }
-  });
+
+    prevBtn.addEventListener('click', () => go(-1));
+    nextBtn.addEventListener('click', () => go(1));
+
+    // ——— Gestures (controller.ts onPointerDown/Move/Up) ———
+    const local = (x, y) => {
+      const box = spreadEl.getBoundingClientRect();
+      return { x: x - (box.left + (single() ? 0 : pageW)), y: y - box.top };
+    };
+    spreadEl.addEventListener('pointerdown', (e) => {
+      if (e.button > 0 || !e.isPrimary || pending) return;
+      animation?.finish(); // grabbing mid-turn settles that turn first
+      if (sheet) return;
+      gesture = { id: e.pointerId, x0: e.clientX, y0: e.clientY, t0: e.timeStamp, lastX: e.clientX, lastT: e.timeStamp, vx: 0, sheet: null, origin: [0, 0], dir: 0, cancelled: false };
+      try { spreadEl.setPointerCapture(e.pointerId); } catch (_) { /* synthetic */ }
+    });
+    spreadEl.addEventListener('pointermove', (e) => {
+      const g = gesture;
+      if (!g || e.pointerId !== g.id) return;
+      const dt = e.timeStamp - g.lastT;
+      if (dt > 0) g.vx = 0.7 * ((e.clientX - g.lastX) / dt) + 0.3 * g.vx;
+      g.lastX = e.clientX;
+      g.lastT = e.timeStamp;
+      const dx = e.clientX - g.x0;
+      const dy = e.clientY - g.y0;
+      if (!g.sheet && !g.cancelled) {
+        if (Math.abs(dx) < 10) return;
+        if (Math.abs(dy) > Math.abs(dx) * 1.2) { g.cancelled = true; return; }
+        g.dir = dx < 0 ? 1 : -1;
+        if (reduced() || !curl() || !canTurn(g.dir)) return; // a swipe; decided on release
+        if (!turnPages(g.dir).every(isLoaded)) return;
+        inflight = unitIndex + g.dir;
+        paintChrome(inflight);
+        const turn = pageTurn(g.dir);
+        const at = local(g.x0, g.y0);
+        const grabY = Math.min(pageH * 0.92, Math.max(pageH * 0.08, at.y));
+        g.sheet = beginSheet(turn, grabY);
+        g.origin = curl().restTarget(turn.startTurned, pageW, grabY);
+      }
+      if (g.sheet) {
+        g.sheet.q = [g.origin[0] + dx, g.origin[1] + dy];
+        if (!drawQueued) {
+          drawQueued = true;
+          requestAnimationFrame(() => { drawQueued = false; if (g.sheet && sheet === g.sheet) drawSheet(g.sheet); });
+        }
+      }
+    });
+    const pointerUp = (e) => {
+      const g = gesture;
+      if (!g || e.pointerId !== g.id) return;
+      gesture = null;
+      const dx = e.clientX - g.x0;
+      const dy = e.clientY - g.y0;
+      if (e.timeStamp - g.lastT > 100) g.vx = 0; // a hand that stopped is not flicking
+      if (g.sheet) {
+        const s = g.sheet;
+        drawSheet(s);
+        const pulled = s.turn.startTurned ? 1 - s.progress : s.progress;
+        const flick = s.turn.startTurned ? g.vx > FLICK_SPEED : g.vx < -FLICK_SPEED;
+        const against = s.turn.startTurned ? g.vx < -FLICK_SPEED : g.vx > FLICK_SPEED;
+        const completed = e.type !== 'pointercancel' && !against && (pulled > TURN_THRESHOLD || flick);
+        const dir = g.dir;
+        release(s, completed, (ok) => {
+          if (ok) arrive(dir);
+          else { inflight = null; paintChrome(queue.length ? projected() : unitIndex); drain(); }
+        });
+        return;
+      }
+      if (g.cancelled || e.type === 'pointercancel') return;
+      if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) { go(dx < 0 ? 1 : -1); return; }
+      if (Math.abs(dx) < 10 && Math.abs(dy) < 10 && e.timeStamp - g.t0 < 600) {
+        const at = local(e.clientX, e.clientY);
+        go((single() ? at.x > pageW * 0.35 : at.x >= 0) ? 1 : -1);
+      }
+    };
+    spreadEl.addEventListener('pointerup', pointerUp);
+    spreadEl.addEventListener('pointercancel', pointerUp);
+
+    // ——— Dialog ———
+    const focusables = () => [...lensModal.querySelectorAll('a[href], button:not([disabled])')].filter((el) => el.offsetParent !== null);
+    const settleNow = () => {
+      queue = [];
+      animation?.finish();
+      if (sheet) endSheet(sheet, false);
+      gesture = null;
+      inflight = null;
+    };
+    const resizeObserver = 'ResizeObserver' in window ? new ResizeObserver(() => { if (!lensModal.hidden) { animation?.finish(); applyGeometry(); } }) : null;
+    resizeObserver?.observe(spreadEl);
+
+    const openReader = (trigger) => {
+      window.clearTimeout(closeTimer);
+      opener = trigger || document.activeElement;
+      unitIndex = 0;
+      lensModal.hidden = false;
+      document.body.classList.add('modal-open');
+      setPageInert(true);
+      renderView();
+      settled({ announce: false });
+      applyGeometry();
+      ensureCurl();
+      requestAnimationFrame(() => lensModal.classList.add('is-open'));
+      closeBtn?.focus({ preventScroll: true });
+    };
+    const closeReader = () => {
+      if (lensModal.hidden) return;
+      settleNow();
+      lensModal.classList.remove('is-open');
+      document.body.classList.remove('modal-open');
+      setPageInert(false);
+      closeTimer = window.setTimeout(() => {
+        lensModal.hidden = true;
+        leftEl.replaceChildren();
+        rightEl.replaceChildren();
+      }, reduced() ? 0 : 200);
+      opener?.focus?.({ preventScroll: true });
+    };
+
+    document.querySelectorAll('[data-open-lookbook]').forEach((btn) => btn.addEventListener('click', () => openReader(btn)));
+    lensModal.querySelectorAll('[data-close-lookbook]').forEach((btn) => btn.addEventListener('click', closeReader));
+    lensModal.addEventListener('click', (event) => { if (event.target === lensModal) closeReader(); });
+    document.addEventListener('keydown', (event) => {
+      if (lensModal.hidden) return;
+      if (event.key === 'Escape') { event.preventDefault(); closeReader(); return; }
+      if (event.altKey || event.ctrlKey || event.metaKey) return;
+      if (event.key === 'ArrowRight' || event.key === 'PageDown') { event.preventDefault(); go(1); }
+      if (event.key === 'ArrowLeft' || event.key === 'PageUp') { event.preventDefault(); go(-1); }
+      if (event.key === 'Tab') {
+        const items = focusables();
+        if (!items.length) return;
+        const first = items[0];
+        const last = items[items.length - 1];
+        if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+        else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+      }
+    });
+    singlePageQuery.addEventListener?.('change', () => {
+      settleNow();
+      const firstPage = (singlePageQuery.matches ? spreadUnits : pageUnits)[unitIndex]?.find((n) => n != null) ?? 0;
+      unitIndex = Math.max(0, readerUnits().findIndex((u) => u.includes(firstPage)));
+      if (!lensModal.hidden) { renderView(); settled({ announce: false }); applyGeometry(); }
+    });
+  }
 
   /* MFM team archive: one active profile at a time on touch/keyboard. */
   const teamRoster = document.querySelector('[data-team-roster]');
@@ -1924,22 +2065,15 @@ What matters most on this trip:
 
   const prefillVoyageInquiry = (key) => {
     if (!form) return;
-    const card = document.querySelector(`[data-voyage-card="${key}"]`);
-    if (!card) return;
-    const voyageTitle = card.dataset.voyageTitle || 'Selected voyage';
-    const destination = card.dataset.voyageDestination || voyageTitle;
-    const template = decodeURIComponent(card.dataset.voyageTemplate || `Hello MFM team,
-
-I would love to learn more about the ${voyageTitle}.
-`);
-
-    inquiryAutoState.journey = { type: 'voyage', key, title: voyageTitle, destination, template };
-    const destinationUpdated = setAutomatedDestination(destination, 'journey');
+    const voyage = voyageEdits.find((item) => item.key === key);
+    if (!voyage) return;
+    inquiryAutoState.journey = { type: 'voyage', key, title: voyage.title, destination: voyage.destination, template: voyage.template };
+    const destinationUpdated = setAutomatedDestination(voyage.destination, 'journey');
     renderInquiryAutoMessage();
     autoSizeInquiryMessage();
     focusPrefilledForm(destinationUpdated
-      ? `${voyageTitle} has been added — your preferred advisor has been kept.`
-      : `${voyageTitle} has been added. Your typed destination was kept, and your preferred advisor is unchanged.`);
+      ? `${voyage.title} has been added — your preferred advisor has been kept.`
+      : `${voyage.title} has been added. Your typed destination was kept, and your preferred advisor is unchanged.`);
   };
 
   const prefillDepartureInquiry = (key) => {
@@ -2107,6 +2241,7 @@ I would love to learn more about the ${voyageTitle}.
         quizAnswers[field] = answerButton.dataset.value;
         answerButton.closest('.mfm-quiz-options')?.querySelectorAll('[data-quiz-answer]').forEach(button => {
           button.classList.toggle('is-picked', button === answerButton);
+          button.setAttribute('aria-pressed', String(button === answerButton));
         });
         const nextIndex = quizSteps.indexOf(field) + 1;
         window.setTimeout(() => {
@@ -2128,7 +2263,7 @@ I would love to learn more about the ${voyageTitle}.
         Object.keys(quizAnswers).forEach(key => delete quizAnswers[key]);
         quizResult.hidden = true;
         delete quizResult.dataset.matchedAdvisor;
-        advisorMatchQuiz.querySelectorAll('[data-quiz-answer].is-picked').forEach(button => button.classList.remove('is-picked'));
+        advisorMatchQuiz.querySelectorAll('[data-quiz-answer].is-picked').forEach(button => { button.classList.remove('is-picked'); button.setAttribute('aria-pressed', 'false'); });
         showQuizStep(quizSteps[0]);
         return;
       }
@@ -2209,29 +2344,32 @@ I would love to learn more about the ${voyageTitle}.
     });
   });
 
-  form?.addEventListener('submit', (e) => {
-    e.preventDefault();
-    const emailOkay = validateEmail(true);
-    if (!emailOkay) {
-      emailInput?.focus();
-      if (formNote) formNote.textContent = 'Please check the highlighted email address.';
-      return;
-    }
+  /* Reviewable email draft. Nothing is sent from this page: the visitor can
+     copy the inquiry or explicitly open it in their own email app. */
+  const INQUIRY_TO = 'maddy@MFMLuxuryTravel.com';
+  const draftPanel = document.querySelector('[data-inquiry-draft]');
+  const draftTitle = document.getElementById('inquiry-draft-title');
+  const draftTo = draftPanel?.querySelector('[data-draft-to]');
+  const draftSubject = draftPanel?.querySelector('[data-draft-subject]');
+  const draftBody = draftPanel?.querySelector('[data-draft-body]');
+  const draftCopy = draftPanel?.querySelector('[data-draft-copy]');
+  const draftOpen = draftPanel?.querySelector('[data-draft-open]');
+  const draftStatus = draftPanel?.querySelector('[data-draft-status]');
+
+  const buildInquiryDraft = () => {
     const data = new FormData(form);
-    const name = data.get('name') || '';
-    const email = data.get('email') || '';
-    const phone = data.get('phone') || '';
+    const name = String(data.get('name') || '').trim();
+    const email = String(data.get('email') || '').trim();
+    const phone = String(data.get('phone') || '').trim();
     const phoneDial = data.get('phoneDialCode') || '';
-    const phoneCountryValue = data.get('phoneCountry') || '';
     const fullPhone = phone ? `${phoneDial} ${phone}`.trim() : '';
-    const destination = data.get('destination') || '';
+    const destination = String(data.get('destination') || '').trim();
     const callDateValue = data.get('callDate') || '';
     const callTimeValue = data.get('callTime') || '';
     const advisorKey = data.get('advisor') || 'no-preference';
     const advisor = advisorProfiles[advisorKey] || advisorProfiles['no-preference'];
     const advisorChoice = advisorKey === 'no-preference' ? 'No preference — please match me with the best fit' : `${advisor.name} — ${advisor.role}`;
-    const message = data.get('message') || '';
-    const subject = encodeURIComponent(`Travel inquiry from ${name}${destination ? ` — ${destination}` : ''}`);
+    const message = String(data.get('message') || '');
     const preferredCall = callDateValue || callTimeValue ? `${callDateValue || 'Date flexible'}${callTimeValue ? ` at ${callTimeValue}` : ' · time flexible'}` : 'Not specified';
     const protectedContext = [];
     if (inquiryAutoState.messageMode === 'custom' && inquiryAutoState.quiz) {
@@ -2241,81 +2379,80 @@ I would love to learn more about the ${voyageTitle}.
       protectedContext.push(`Selected MFM ${inquiryAutoState.journey.type}: ${inquiryAutoState.journey.title}`);
     }
     const contextBlock = protectedContext.length ? `\n${protectedContext.join('\n')}` : '';
-    const body = encodeURIComponent(`Name: ${name}\nEmail: ${email}\nPhone: ${fullPhone || 'Not provided'}\nDestination / idea: ${destination}\nPreferred advisor: ${advisorChoice}\nPreferred call: ${preferredCall}${contextBlock}\n\n${message}`);
-    if (formNote) formNote.textContent = 'Your inquiry is prepared — opening your email app for review…';
-    window.location.href = `mailto:maddy@MFMLuxuryTravel.com?subject=${subject}&body=${body}`;
+    return {
+      subject: `Travel inquiry from ${name || 'a new client'}${destination ? ` — ${destination}` : ''}`,
+      body: `Name: ${name}\nEmail: ${email}\nPhone: ${fullPhone || 'Not provided'}\nDestination / idea: ${destination}\nPreferred advisor: ${advisorChoice}\nPreferred call: ${preferredCall}${contextBlock}\n\n${message}`.trim()
+    };
+  };
+
+  const paintInquiryDraft = () => {
+    if (!form || !draftPanel) return null;
+    const draft = buildInquiryDraft();
+    if (draftTo) draftTo.textContent = INQUIRY_TO;
+    if (draftSubject) draftSubject.textContent = draft.subject;
+    if (draftBody) draftBody.textContent = draft.body;
+    if (draftOpen) draftOpen.href = `mailto:${INQUIRY_TO}?subject=${encodeURIComponent(draft.subject)}&body=${encodeURIComponent(draft.body)}`;
+    return draft;
+  };
+  const refreshInquiryDraft = () => { if (draftPanel && !draftPanel.hidden) paintInquiryDraft(); };
+
+  /* Keep an open draft in step with every later edit, including selections
+     made elsewhere on the page (advisor, journey, quiz). */
+  const baseUpdateInquiryContext = updateInquiryContext;
+  updateInquiryContext = () => { baseUpdateInquiryContext(); refreshInquiryDraft(); };
+  form?.addEventListener('input', refreshInquiryDraft);
+  form?.addEventListener('change', refreshInquiryDraft);
+
+  form?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    if (!validateEmail(true)) {
+      emailInput?.focus();
+      if (formNote) formNote.textContent = 'Please check the highlighted email address.';
+      return;
+    }
+    paintInquiryDraft();
+    if (draftPanel) draftPanel.hidden = false;
+    if (draftStatus) draftStatus.textContent = '';
+    if (formNote) formNote.textContent = 'Your draft is ready below. Nothing has been sent.';
+    draftTitle?.focus({ preventScroll: true });
+    draftPanel?.scrollIntoView({ block: 'nearest', behavior: reduceMotion ? 'auto' : 'smooth' });
   });
 
-  /* Hero editorial typewriter — keeps Travel, fixed and types the signature line. */
-  const heroTypeTitle = document.querySelector('.hero-type-title');
-  const heroTypeBeautiful = document.querySelector('[data-hero-type-beautiful]');
-  const heroTypeArranged = document.querySelector('[data-hero-type-arranged]');
-  const heroTypeCaret = heroTypeTitle?.querySelector('.hero-type-caret');
-  const heroTypeFirstLine = heroTypeBeautiful?.closest('.hero-type-line');
-  const heroTypeSecondLine = heroTypeArranged?.closest('.hero-type-line');
-  if (heroTypeTitle && heroTypeBeautiful && heroTypeArranged && heroTypeCaret && heroTypeFirstLine && heroTypeSecondLine) {
-    const beautifulWord = 'beautifully';
-    const arrangedWord = 'arranged.';
-    const heroReduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    let heroTypeTimer = null;
-
-    const moveHeroCaret = line => {
-      if (line === 'second') heroTypeSecondLine.appendChild(heroTypeCaret);
-      else heroTypeFirstLine.appendChild(heroTypeCaret);
-    };
-
-    const showCompleteHeroType = () => {
-      heroTypeBeautiful.textContent = beautifulWord;
-      heroTypeArranged.textContent = arrangedWord;
-      moveHeroCaret('second');
-      heroTypeTitle.classList.add('is-on-second-line','is-paused');
-    };
-
-    if (heroReduceMotion) {
-      showCompleteHeroType();
-    } else {
-      const wait = ms => new Promise(resolve => { heroTypeTimer = window.setTimeout(resolve, ms); });
-      const typeInto = async (el, word, delay) => {
-        for (let i = 1; i <= word.length; i++) {
-          el.textContent = word.slice(0, i);
-          await wait(delay + Math.random() * 34);
-        }
-      };
-      const eraseFrom = async (el, delay) => {
-        while (el.textContent.length) {
-          el.textContent = el.textContent.slice(0, -1);
-          await wait(delay + Math.random() * 18);
-        }
-      };
-      const heroTypeLoop = async () => {
-        while (document.documentElement.contains(heroTypeTitle)) {
-          heroTypeTitle.classList.remove('is-on-second-line','is-paused');
-          moveHeroCaret('first');
-          heroTypeBeautiful.textContent = '';
-          heroTypeArranged.textContent = '';
-          await wait(420);
-          await typeInto(heroTypeBeautiful, beautifulWord, 105);
-          await wait(190);
-          heroTypeTitle.classList.add('is-on-second-line');
-          moveHeroCaret('second');
-          await typeInto(heroTypeArranged, arrangedWord, 118);
-          heroTypeTitle.classList.add('is-paused');
-          await wait(2850);
-          heroTypeTitle.classList.remove('is-paused');
-          await eraseFrom(heroTypeArranged, 62);
-          heroTypeTitle.classList.remove('is-on-second-line');
-          moveHeroCaret('first');
-          await eraseFrom(heroTypeBeautiful, 66);
-          await wait(900);
-        }
-      };
-      heroTypeLoop();
-      /* Do not cancel the pending typewriter timeout when mobile browsers briefly
-         hide/freeze the page; cancelling it strands the async loop forever. */
-      window.addEventListener('pageshow', () => {
-        heroTypeTitle.classList.remove('is-paused');
-      });
+  const copyText = async (text) => {
+    try {
+      if (navigator.clipboard?.writeText) { await navigator.clipboard.writeText(text); return true; }
+    } catch (_) { /* fall back below */ }
+    const area = document.createElement('textarea');
+    area.value = text;
+    area.setAttribute('readonly', '');
+    area.style.cssText = 'position:fixed;top:0;left:-9999px;opacity:0';
+    document.body.appendChild(area);
+    area.select();
+    let ok = false;
+    try { ok = document.execCommand('copy'); } catch (_) { ok = false; }
+    area.remove();
+    return ok;
+  };
+  draftCopy?.addEventListener('click', async () => {
+    const draft = paintInquiryDraft();
+    if (!draft) return;
+    const ok = await copyText(`To: ${INQUIRY_TO}\nSubject: ${draft.subject}\n\n${draft.body}`);
+    if (draftStatus) {
+      draftStatus.textContent = ok
+        ? 'Inquiry copied. Paste it into a new email when you are ready — nothing has been sent.'
+        : 'Copying is blocked in this browser. Select the draft text above to copy it.';
     }
-  }
+  });
+  draftOpen?.addEventListener('click', () => {
+    paintInquiryDraft();
+    if (draftStatus) draftStatus.textContent = 'Your email app should open with this draft. Nothing is sent until you press Send there.';
+  });
+
+  document.querySelector('[data-inquiry-direct]')?.addEventListener('click', (event) => {
+    event.preventDefault();
+    form?.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+    window.setTimeout(() => form?.querySelector('input[name="name"]')?.focus({ preventScroll: true }), reduceMotion ? 0 : 380);
+  });
+
 
 })();

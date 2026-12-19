@@ -3,15 +3,18 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"/>
-<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" name="viewport"/>
 <meta content="MFM Luxury Travel — bespoke travel planning for thoughtful travelers." name="description"/>
-<meta content="#10100f" name="theme-color"/>
+<meta content="#f5f1e8" name="theme-color"/>
+<link as="image" fetchpriority="high" href="assets/images/hero/lake-como-portrait-800.webp" imagesizes="100vw" imagesrcset="assets/images/hero/lake-como-portrait-600.webp 600w, assets/images/hero/lake-como-portrait-800.webp 800w" media="(max-width: 767px)" rel="preload"/>
+<link as="image" fetchpriority="high" href="assets/images/hero/lake-como-1440.webp" imagesizes="(min-width: 768px) 94vw, 100vw" imagesrcset="assets/images/hero/lake-como-960.webp 960w, assets/images/hero/lake-como-1440.webp 1440w, assets/images/hero/lake-como-2200.webp 2200w" media="(min-width: 768px)" rel="preload"/>
 <title>MFM Luxury Travel — Travel, Beautifully Arranged</title>
 <link href="assets/icons/favicon.svg" rel="icon" type="image/svg+xml"/>
 <link href="assets/icons/favicon.svg" rel="shortcut icon"/>
 <link href="https://fonts.googleapis.com" rel="preconnect"/>
 <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&amp;family=Libre+Bodoni:ital,wght@0,400;0,500;1,400&amp;family=Manrope:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<script>try{var d=document.documentElement,a=localStorage.getItem("mfm-private-demo-access-v1")==="true",n=localStorage.getItem("mfm-portfolio-demo-notice-dismissed-v1")==="true";if(a)d.classList.add("has-access");if((!a||!n)&&!matchMedia("(prefers-reduced-motion: reduce)").matches)d.classList.add("hero-await")}catch(e){}</script>
 <link href="styles.css" rel="stylesheet"/>
 <script defer="" src="script.js"></script>
 </head>
@@ -48,39 +51,25 @@
 <a href="#inquire">Inquire</a>
 </div>
 <main id="main">
-<section aria-labelledby="hero-title" class="hero" id="top">
-<div class="hero-kicker reveal">
-<span>Houston</span><span aria-hidden="true">✦</span><span>Worldwide</span>
-</div>
-<div class="hero-title-wrap reveal">
-<div class="hero-heading">
-<p class="eyebrow">Private travel design · Since 2016</p>
-<h1 aria-label="Travel, beautifully arranged." class="hero-type-title" id="hero-title">
-<span class="hero-type-static">Travel,</span>
-<span class="hero-type-line">
-<em class="hero-type-beautiful" data-hero-type-beautiful=""></em><span aria-hidden="true" class="hero-type-caret"></span>
-</span>
-<span class="hero-type-line hero-type-line--second">
-<span class="hero-type-arranged" data-hero-type-arranged=""></span>
-</span>
-</h1>
-</div>
-<div class="hero-intro">
-<span class="hero-index">MFM / 01</span>
-<p>Thoughtful itineraries, extraordinary stays, and the quiet confidence of knowing every detail has been considered.</p>
+<section aria-labelledby="hero-title" class="hero" data-hero="" id="top">
+<div class="hero-frame">
+<picture class="hero-media">
+<source height="1101" media="(max-width: 767px)" sizes="100vw" srcset="assets/images/hero/lake-como-portrait-600.webp 600w, assets/images/hero/lake-como-portrait-800.webp 800w" width="800"/>
+<img alt="Villa del Balbianello on the shore of Lake Como, Italy" decoding="async" fetchpriority="high" height="1461" sizes="(min-width: 768px) 94vw, 100vw" src="assets/images/hero/lake-como-1440.webp" srcset="assets/images/hero/lake-como-960.webp 960w, assets/images/hero/lake-como-1440.webp 1440w, assets/images/hero/lake-como-2200.webp 2200w" width="2200"/>
+</picture>
+<div class="hero-copy">
+<p class="hero-eyebrow">Private travel design · Since 2016</p>
+<h1 class="hero-title" id="hero-title"><span class="hero-line">Travel,</span> <em class="hero-line">beautifully</em> <span class="hero-line">arranged.</span></h1>
+<div class="hero-actions">
+<a class="hero-cta" href="#approach">Explore the Departure Edit <span aria-hidden="true">→</span></a>
+<button class="hero-secondary" data-open-lookbook="" type="button">Open Maddy Lens</button>
 </div>
 </div>
-<figure class="hero-media reveal">
-<img alt="Villa on the shore of Lake Como" decoding="async" fetchpriority="high" height="1467" src="assets/images/hero-lake.webp" width="2200"/>
-<figcaption>
-<span>01 / The Italian Lakes</span>
-<span>Curated, not crowded</span>
-</figcaption>
-<div class="hero-philosophy">
-<small>The MFM point of view</small>
-<p>Fewer stops.<br/><em>Better choices.</em><br/>More room to feel the place.</p>
 </div>
-</figure>
+<div class="hero-after">
+<p class="hero-lede">Thoughtful itineraries, extraordinary stays, and the quiet confidence of knowing every detail has been considered.</p>
+<p class="hero-note">Fewer stops. <em>Better choices.</em> More room to feel the place.</p>
+</div>
 </section>
 <section aria-label="MFM travel values" class="marquee defer-render" data-loop-marquee="" data-speed="34">
 <div class="marquee-track" data-loop-track="">
@@ -116,334 +105,126 @@
 </section>
 <section aria-labelledby="travel-edit-title" class="travel-edit defer-render" id="approach">
 <div class="section-shell">
-<header class="travel-edit-head reveal">
-<div>
-<p class="eyebrow eyebrow--warm">The MFM curated desk</p>
+<header class="te-head reveal">
+<div class="te-head-copy">
+<p class="te-eyebrow">The MFM curated desk</p>
 <h2 id="travel-edit-title">The Departure <em>Edit</em></h2>
-<p class="travel-edit-lead">Places worth going now, shaped around how you actually want to travel. Browse a destination or voyage and open the private MFM brief beneath it.</p>
+<p class="te-lead">Places worth going now, shaped around how you actually want to travel. Browse a destination or voyage and open the private MFM brief beneath it.</p>
 </div>
-<div aria-label="Switch between departure and voyage boards" class="travel-edit-toggle" role="tablist">
-<button aria-selected="true" class="travel-edit-tab is-active" data-edit-trigger="departures" role="tab" type="button">Departure</button>
-<button aria-selected="false" class="travel-edit-tab" data-edit-trigger="voyages" role="tab" type="button">Voyages</button>
+<div aria-label="Departure Edit boards" class="te-tabs" role="tablist">
+<button aria-controls="te-panel-departures" aria-selected="true" class="te-tab" data-edit-trigger="departures" id="te-tab-departures" role="tab" tabindex="0" type="button">Departure</button>
+<button aria-controls="te-panel-voyages" aria-selected="false" class="te-tab" data-edit-trigger="voyages" id="te-tab-voyages" role="tab" tabindex="-1" type="button">Voyages</button>
 </div>
 </header>
-<div class="edit-panel edit-panel--departures is-active" data-edit-view="departures">
-<div aria-label="Animated destination inspiration board" class="split-board reveal" data-departure-board="">
-<div class="split-board-mast">
-<span><i aria-hidden="true" class="status-light"></i> MFM / DEPARTURES</span>
-<span data-board-clock="">20:47</span>
-<span>HOUSTON · WORLDWIDE</span>
-</div>
-<div class="split-board-labels">
-<span>DESTINATION</span><span>MOOD</span><span>IDEAL STAY</span>
-</div>
-<div class="split-board-live">
-<div aria-label="Destination" class="flap-display flap-display--destination" data-flap-destination=""></div>
-<div aria-label="Mood" class="flap-display flap-display--mood" data-flap-mood=""></div>
-<div aria-label="Ideal stay" class="flap-display flap-display--stay" data-flap-stay=""></div>
-</div>
-<div class="split-board-foot">
-<span data-board-number="">EDIT 01 / 05</span>
-<span data-board-note="">PRIVATE BOAT · LONG LUNCH · ONE PERFECT HOTEL</span>
-<span>NEXT EDIT <b data-board-countdown="">05</b></span>
+<div aria-labelledby="te-tab-departures" class="te-panel" data-edit-view="departures" id="te-panel-departures" role="tabpanel">
+<article aria-label="Departure destinations" aria-roledescription="carousel" class="te-viewer" data-plan-attr="data-plan-destination" data-viewer="departures">
+<div aria-hidden="true" class="te-board">
+<div class="te-board-mast"><span><i class="te-light"></i>MFM / <span data-v-board-label="">Departures</span></span><span data-v-count="">01 / 05</span></div>
+<div class="te-board-rows">
+<div class="te-board-cell te-board-cell--title"><span class="te-board-cell-label">Destination</span><div class="flap-row flap-row--title" data-v-flap-title="" data-text="LAKE COMO"></div></div>
+<div class="te-board-cell te-board-cell--sub"><span class="te-board-cell-label">Mood</span><div class="flap-row flap-row--sub" data-v-flap-sub="" data-text="LAKESIDE / SLOW"></div></div>
 </div>
 </div>
-<div aria-label="Departure board controls" class="departure-board-controls reveal">
-<button class="departure-board-button" data-departure-prev="" type="button">Previous</button>
-<button aria-pressed="true" class="departure-board-button is-primary" data-departure-play="" type="button">Pause autoplay</button>
-<button class="departure-board-button" data-departure-next="" type="button">Next</button>
-</div>
-<article class="destination-card couture-ticket reveal" data-destination-card="">
-<figure class="destination-card-media">
-<img alt="Lake Como view" data-destination-image="" decoding="async" loading="lazy" src="assets/images/hero-lake.webp"/>
-<span>MFM<small>CURATED</small></span>
-<span class="ticket-folio" data-destination-folio="">MFM / EDIT 01</span></figure>
-<div class="destination-card-copy">
-<header>
-<div class="destination-stamp-copy">MFM departure brief · prepared for you</div>
-<p data-destination-kicker="">LAKESIDE / SLOW</p>
-<h3 data-destination-title="">Lake Como</h3>
-<div class="destination-subline" data-destination-subtitle="">For travelers who want classic beauty, one perfect hotel, and days with room to breathe.</div>
-</header>
-<div class="destination-meta">
-<div><small>Ideal stay</small><strong data-destination-stay="">3–5 nights</strong></div>
-<div><small>Best season</small><strong data-destination-season="">May · June · September</strong></div>
-<div><small>Best for</small><strong data-destination-bestfor="">Couples · milestone trips</strong></div>
-</div>
-<div class="destination-detail-grid ticket-why">
-<div>
-<small>Why MFM likes it</small>
-<ul data-destination-highlights="">
-<li>Private boat afternoons</li>
-<li>Long lakeside lunches</li>
-<li>One exceptional hotel base</li>
-</ul>
+<nav aria-label="Browse departures" class="te-controls">
+<button class="te-step" data-v-prev="" type="button"><span aria-hidden="true">←</span> Previous</button>
+<ol class="te-index" data-v-index=""></ol>
+<button aria-pressed="false" class="te-play" data-v-play="" type="button">Play</button>
+<button class="te-step" data-v-next="" type="button">Next <span aria-hidden="true">→</span></button>
+</nav>
+<p class="sr-only" data-v-status="" role="status"></p>
+<div class="te-ticket">
+<figure class="te-media">
+<img alt="Villa del Balbianello on Lake Como" data-v-image="" decoding="async" height="1461" loading="lazy" sizes="(min-width: 1024px) 34vw, 100vw" src="assets/images/hero/lake-como-960.webp" srcset="assets/images/hero/lake-como-960.webp 960w, assets/images/hero/lake-como-1440.webp 1440w" width="2200"/>
+<span aria-hidden="true" class="te-seal">MFM<small>Curated</small></span>
+<span aria-hidden="true" class="te-folio" data-v-folio="">MFM / Edit 01</span>
+</figure>
+<div class="te-itinerary">
+<p class="te-dossier">MFM / Private travel dossier</p>
+<p class="te-kicker" data-v-kicker="">Lakeside / Slow</p>
+<h3 class="te-title" data-v-title="">Lake Como</h3>
+<p class="te-subtitle" data-v-subtitle="">For travelers who want classic beauty, one perfect hotel, and days with room to breathe.</p>
+<dl class="te-facts" data-v-facts=""><div><dt>Ideal stay</dt><dd>3–5 nights</dd></div><div><dt>Best season</dt><dd>May · June · September</dd></div><div><dt>Best for</dt><dd>Couples · milestone trips</dd></div></dl>
+<div class="te-more">
+<p class="te-more-label" data-v-list-label="">Why MFM likes it</p>
+<ul class="te-list" data-v-list=""><li>Private boat afternoons</li><li>Long lakeside lunches</li><li>One exceptional hotel base</li></ul>
 </div>
 </div>
-
-</div><aside aria-label="Maddy's Lens" class="ticket-lens ticket-lens--departure"><div class="ticket-lens-kicker">Maddy's Lens</div><ul class="lens-note-list ticket-lens-list" data-destination-note-list="">
-<li>Private boat</li>
-<li>Long lunch</li>
-<li>One perfect hotel</li>
-</ul><blockquote class="ticket-lens-quote" data-destination-lens-quote="">“The lake is beautiful, but the real luxury is not rushing it.”</blockquote><span aria-hidden="true" class="ticket-barcode"></span></aside><footer class="ticket-footer">
-<a class="voyage-plan-button" data-plan-destination="lake-como" href="#inquire">Plan this journey <span>→</span></a>
-</footer>
-<span aria-hidden="true" class="ticket-glint"></span></article>
-</div>
-<div class="edit-panel edit-panel--voyages" data-edit-view="voyages" hidden="">
-<div class="voyage-stage">
-<aside class="voyage-intro reveal">
-<p class="eyebrow eyebrow--warm">Curated cruise voyages</p>
-<h3>Voyages worth <em>remembering.</em></h3>
-<p class="voyage-intro-copy">Seasonal voyage ideas for travelers who value ease, clarity, and beautifully handled details. MFM refines the final ship, suite and dates around the way you want to travel.</p>
-<div class="voyage-intro-note">
-<span>✦</span>
-<p>Choose a direction to open its private voyage brief. These are editorial starting points — final availability, sailing dates and suite details are tailored during planning.</p>
-</div>
-<div class="voyage-intro-signature"><span>⚓</span> Tailored. Refined. Remarkable.</div>
+<aside aria-label="Maddy's Lens" class="te-stub">
+<p class="te-stub-kicker">Maddy's Lens</p>
+<ul class="te-tags" data-v-tags=""><li>Private Boat</li><li>Long Lunch</li><li>One Perfect Hotel</li></ul>
+<blockquote data-v-quote="">“The lake is beautiful, but the real luxury is not rushing it.”</blockquote>
+<div aria-hidden="true" class="te-barcode"><span class="te-barcode-bars"></span><small data-v-ticket="">MFM ticket · Edit 01 / 05</small></div>
 </aside>
-<div class="voyage-stage-main">
-<div class="voyage-board-wrap reveal">
-<div aria-label="Curated cruise sailing selector" class="split-board voyage-selector-board" data-voyage-selector-board="">
-<div class="split-board-mast">
-<span><i aria-hidden="true" class="status-light"></i> MFM / VOYAGES</span>
-<span>SEASONAL VOYAGES</span>
-<span class="voyage-mast-note">SEASONAL EDIT</span>
-</div>
-<div class="split-board-labels">
-<span>VOYAGE</span><span>SHIP IDEA</span><span>SEASON</span>
-</div>
-<div aria-label="Choose a voyage" class="voyage-selector-list" role="listbox">
-<button aria-selected="true" class="split-board-live voyage-selector-row is-active" data-voyage-select="mediterranean" role="option" type="button">
-<span aria-hidden="true" class="voyage-row-light"></span>
-<span class="flap-display flap-display--destination" data-voyage-row-title="MEDITERRANEAN VOYAGE"></span>
-<span class="flap-display flap-display--mood" data-voyage-row-ship="SEABOURN OVATION"></span>
-<span class="flap-display flap-display--stay" data-voyage-row-date="MAY–SEP"></span>
-</button>
-<button aria-selected="false" class="split-board-live voyage-selector-row" data-voyage-select="alaska" role="option" type="button">
-<span aria-hidden="true" class="voyage-row-light"></span>
-<span class="flap-display flap-display--destination" data-voyage-row-title="ALASKAN PASSAGE"></span>
-<span class="flap-display flap-display--mood" data-voyage-row-ship="SILVER NOVA"></span>
-<span class="flap-display flap-display--stay" data-voyage-row-date="JUN–AUG"></span>
-</button>
-<button aria-selected="false" class="split-board-live voyage-selector-row" data-voyage-select="fjords" role="option" type="button">
-<span aria-hidden="true" class="voyage-row-light"></span>
-<span class="flap-display flap-display--destination" data-voyage-row-title="NORWEGIAN FJORDS"></span>
-<span class="flap-display flap-display--mood" data-voyage-row-ship="VIKING SKY"></span>
-<span class="flap-display flap-display--stay" data-voyage-row-date="MAY–SEP"></span>
-</button>
-<button aria-selected="false" class="split-board-live voyage-selector-row" data-voyage-select="caribbean" role="option" type="button">
-<span aria-hidden="true" class="voyage-row-light"></span>
-<span class="flap-display flap-display--destination" data-voyage-row-title="CARIBBEAN ESCAPE"></span>
-<span class="flap-display flap-display--mood" data-voyage-row-ship="REGENT SEVEN SEAS"></span>
-<span class="flap-display flap-display--stay" data-voyage-row-date="DEC–APR"></span>
-</button>
-</div>
-<div class="split-board-foot voyage-selector-foot">
-<span>04 CURATED SAILINGS</span>
-<span>SELECT A VOYAGE TO OPEN ITS PRIVATE EDIT</span>
-<span>PRIVATE · CONSIDERED · PERSONAL</span>
+<div class="te-ticket-foot">
+<a aria-label="Plan this journey: Lake Como" data-plan-destination="lake-como" class="te-cta mfm-cta mfm-cta--right" data-v-cta="" href="#inquire"><span class="mfm-cta-label">Plan this journey</span><span aria-hidden="true" class="mfm-cta-arrow"><i>→</i></span></a>
 </div>
 </div>
-<p class="voyage-season-note">Seasonal inspiration only · final ship, suite, route and availability are confirmed personally by MFM.</p></div>
+</article>
+</div>
+<div aria-labelledby="te-tab-voyages" class="te-panel" data-edit-view="voyages" hidden="" id="te-panel-voyages" role="tabpanel">
+<article aria-label="Curated voyages" aria-roledescription="carousel" class="te-viewer" data-plan-attr="data-plan-journey" data-viewer="voyages">
+<div aria-hidden="true" class="te-board">
+<div class="te-board-mast"><span><i class="te-light"></i>MFM / <span data-v-board-label="">Voyages</span></span><span data-v-count="">01 / 04</span></div>
+<div class="te-board-rows">
+<div class="te-board-cell te-board-cell--title"><span class="te-board-cell-label">Voyage</span><div class="flap-row flap-row--title" data-v-flap-title="" data-text="MEDITERRANEAN"></div></div>
+<div class="te-board-cell te-board-cell--sub"><span class="te-board-cell-label">Example ship</span><div class="flap-row flap-row--sub" data-v-flap-sub="" data-text="SEABOURN OVATION"></div></div>
 </div>
 </div>
-<div class="voyage-cards reveal">
-<article class="voyage-card couture-ticket is-active" data-voyage-card="mediterranean" data-voyage-destination="Mediterranean cruise" data-voyage-embarkation="Barcelona, Spain" data-voyage-nights="7 nights" data-voyage-sailing="May–September" data-voyage-ship="Seabourn Ovation" data-voyage-template="Hello MFM team,%0A%0AI would love to learn more about the Mediterranean Voyage.%0A%0AVoyage: Mediterranean Voyage%0AShip: Seabourn Ovation%0ASeasonal window: May–September%0AEmbarkation: Barcelona, Spain%0ALength: 7 nights%0A%0ATravelers:%0AStateroom or suite preferences:%0AFlexibility around dates:%0AWhat matters most on this trip:%0A" data-voyage-title="Mediterranean Voyage">
-<figure>
-<img alt="Mediterranean coast" decoding="async" loading="lazy" src="assets/images/santorini.webp"/>
-<span>MFM<small>CURATED</small></span>
-<span class="ticket-folio">MFM / VOY 01</span></figure>
-<div class="voyage-copy">
-<header>
-<div class="voyage-stamp-copy">MFM voyage direction · prepared for you</div>
-<p>Seven nights</p>
-<h3>Mediterranean Voyage</h3>
-<div class="voyage-subline">Timeless coasts. Storied cities. Effortless luxury.</div>
-</header>
-<div class="voyage-meta">
-<div><small>Example ship</small><strong>Seabourn Ovation</strong></div>
-<div><small>Embarkation</small><strong>Barcelona, Spain</strong></div>
-<div><small>Suite direction</small><strong>Veranda Suite</strong><em>Category V3</em></div>
-<div><small>Seasonal window</small><strong>May–September</strong></div>
-</div>
-<div class="voyage-detail-grid ticket-why ticket-itinerary">
-<div>
-<small>Itinerary</small>
-<ul>
-<li>Barcelona, Spain</li>
-<li>Marseille, France</li>
-<li>Monte Carlo, Monaco</li>
-<li>Florence / Livorno, Italy</li>
-<li>Rome (Civitavecchia), Italy</li>
-<li>Amalfi, Italy</li>
-</ul>
+<nav aria-label="Browse voyages" class="te-controls">
+<button class="te-step" data-v-prev="" type="button"><span aria-hidden="true">←</span> Previous</button>
+<ol class="te-index" data-v-index=""></ol>
+<button aria-pressed="false" class="te-play" data-v-play="" type="button">Play</button>
+<button class="te-step" data-v-next="" type="button">Next <span aria-hidden="true">→</span></button>
+</nav>
+<p class="sr-only" data-v-status="" role="status"></p>
+<div class="te-ticket">
+<figure class="te-media">
+<img alt="Mediterranean coast" data-v-image="" decoding="async" height="1280" loading="lazy" sizes="(min-width: 1024px) 34vw, 100vw" src="assets/images/edit/santorini-960.webp" width="960"/>
+<span aria-hidden="true" class="te-seal">MFM<small>Curated</small></span>
+<span aria-hidden="true" class="te-folio" data-v-folio="">MFM / Voyage 01</span>
+</figure>
+<div class="te-itinerary">
+<p class="te-dossier">MFM / Private travel dossier</p>
+<p class="te-kicker" data-v-kicker=""></p>
+<h3 class="te-title" data-v-title="">Mediterranean Voyage</h3>
+<p class="te-subtitle" data-v-subtitle=""></p>
+<dl class="te-facts" data-v-facts=""></dl>
+<div class="te-more">
+<p class="te-more-label" data-v-list-label="">Itinerary</p>
+<ul class="te-list" data-v-list=""></ul>
 </div>
 </div>
-
-</div><aside aria-label="Maddy's Lens" class="ticket-lens ticket-lens--voyage"><div class="ticket-lens-kicker">Maddy's Lens</div><ul class="lens-note-list ticket-lens-list">
-<li>Easy pacing</li>
-<li>Signature moments chosen</li>
-<li>Every detail handled</li>
-</ul><blockquote class="ticket-lens-quote">“Let the ship handle the movement; save your energy for the places.”</blockquote><span aria-hidden="true" class="ticket-barcode"></span></aside><footer class="ticket-footer">
-<a class="voyage-plan-button" data-plan-journey="mediterranean" href="#inquire">Plan this journey <span>→</span></a>
-</footer>
-<span aria-hidden="true" class="ticket-glint"></span></article>
-<article class="voyage-card couture-ticket" data-voyage-card="alaska" data-voyage-destination="Alaska cruise" data-voyage-embarkation="Vancouver, Canada" data-voyage-nights="7 nights" data-voyage-sailing="June–August" data-voyage-ship="Silver Nova" data-voyage-template="Hello MFM team,%0A%0AI would love to learn more about the Alaskan Passage.%0A%0AVoyage: Alaskan Passage%0AShip: Silver Nova%0ASeasonal window: June–August%0AEmbarkation: Vancouver, Canada%0ALength: 7 nights%0A%0ATravelers:%0AStateroom or suite preferences:%0AFlexibility around dates:%0AWhat matters most on this trip:%0A" data-voyage-title="Alaskan Passage">
-<figure>
-<img alt="Mountain coastal passage" decoding="async" loading="lazy" src="assets/images/whistler.webp"/>
-<span>MFM<small>CURATED</small></span>
-<span class="ticket-folio">MFM / VOY 02</span></figure>
-<div class="voyage-copy">
-<header>
-<div class="voyage-stamp-copy">MFM voyage direction · prepared for you</div>
-<p>Seven nights</p>
-<h3>Alaskan Passage</h3>
-<div class="voyage-subline">Dramatic scenery, polished service, and days that feel quietly grand.</div>
-</header>
-<div class="voyage-meta">
-<div><small>Example ship</small><strong>Silver Nova</strong></div>
-<div><small>Embarkation</small><strong>Vancouver, Canada</strong></div>
-<div><small>Suite direction</small><strong>Classic Veranda</strong><em>Decks 6–8</em></div>
-<div><small>Seasonal window</small><strong>June–August</strong></div>
-</div>
-<div class="voyage-detail-grid ticket-why ticket-itinerary">
-<div>
-<small>Itinerary</small>
-<ul>
-<li>Vancouver, Canada</li>
-<li>Inside Passage cruising</li>
-<li>Juneau, Alaska</li>
-<li>Ketchikan, Alaska</li>
-<li>Skagway, Alaska</li>
-<li>Glacier Bay</li>
-</ul>
+<aside aria-label="Maddy's Lens" class="te-stub">
+<p class="te-stub-kicker">Maddy's Lens</p>
+<ul class="te-tags" data-v-tags=""></ul>
+<blockquote data-v-quote=""></blockquote>
+<div aria-hidden="true" class="te-barcode"><span class="te-barcode-bars"></span><small data-v-ticket="">MFM ticket · Voyage 01 / 04</small></div>
+</aside>
+<div class="te-ticket-foot">
+<a data-plan-journey="mediterranean" class="te-cta mfm-cta mfm-cta--right" data-v-cta="" href="#inquire"><span class="mfm-cta-label">Plan this journey</span><span aria-hidden="true" class="mfm-cta-arrow"><i>→</i></span></a>
 </div>
 </div>
-
-</div><aside aria-label="Maddy's Lens" class="ticket-lens ticket-lens--voyage"><div class="ticket-lens-kicker">Maddy's Lens</div><ul class="lens-note-list ticket-lens-list">
-<li>Easy pacing</li>
-<li>Signature moments chosen</li>
-<li>Every detail handled</li>
-</ul><blockquote class="ticket-lens-quote">“Choose the suite for the view, then let the days unfold outside it.”</blockquote><span aria-hidden="true" class="ticket-barcode"></span></aside><footer class="ticket-footer">
-<a class="voyage-plan-button" data-plan-journey="alaska" href="#inquire">Plan this journey <span>→</span></a>
-</footer>
-<span aria-hidden="true" class="ticket-glint"></span></article>
-<article class="voyage-card couture-ticket" data-voyage-card="fjords" data-voyage-destination="Norwegian fjords cruise" data-voyage-embarkation="Oslo, Norway" data-voyage-nights="10 nights" data-voyage-sailing="May–September" data-voyage-ship="Viking Sky" data-voyage-template="Hello MFM team,%0A%0AI would love to learn more about the Norwegian Fjords sailing.%0A%0AVoyage: Norwegian Fjords%0AShip: Viking Sky%0ASeasonal window: May–September%0AEmbarkation: Oslo, Norway%0ALength: 10 nights%0A%0ATravelers:%0AStateroom or suite preferences:%0AFlexibility around dates:%0AWhat matters most on this trip:%0A" data-voyage-title="Norwegian Fjords">
-<figure>
-<img alt="Calm European waters and mountains for a Norwegian Fjords style sailing" decoding="async" loading="lazy" src="assets/images/hero-lake.webp"/>
-<span>MFM<small>CURATED</small></span>
-<span class="ticket-folio">MFM / VOY 03</span></figure>
-<div class="voyage-copy">
-<header>
-<div class="voyage-stamp-copy">MFM voyage direction · prepared for you</div>
-<p>Ten nights</p>
-<h3>Norwegian Fjords</h3>
-<div class="voyage-subline">Crisp air, cinematic waterways, and refined Scandinavian calm.</div>
-</header>
-<div class="voyage-meta">
-<div><small>Example ship</small><strong>Viking Sky</strong></div>
-<div><small>Embarkation</small><strong>Oslo, Norway</strong></div>
-<div><small>Suite direction</small><strong>Explorer Suite</strong><em>Panoramic views</em></div>
-<div><small>Seasonal window</small><strong>May–September</strong></div>
-</div>
-<div class="voyage-detail-grid ticket-why ticket-itinerary">
-<div>
-<small>Itinerary</small>
-<ul>
-<li>Oslo, Norway</li>
-<li>Geiranger</li>
-<li>Bergen</li>
-<li>Stavanger</li>
-<li>Flåm</li>
-<li>Scenic fjord cruising</li>
-</ul>
-</div>
-</div>
-
-</div><aside aria-label="Maddy's Lens" class="ticket-lens ticket-lens--voyage"><div class="ticket-lens-kicker">Maddy's Lens</div><ul class="lens-note-list ticket-lens-list">
-<li>Easy pacing</li>
-<li>Signature moments chosen</li>
-<li>Every detail handled</li>
-</ul><blockquote class="ticket-lens-quote">“This is a voyage where the scenery should set the pace.”</blockquote><span aria-hidden="true" class="ticket-barcode"></span></aside><footer class="ticket-footer">
-<a class="voyage-plan-button" data-plan-journey="fjords" href="#inquire">Plan this journey <span>→</span></a>
-</footer>
-<span aria-hidden="true" class="ticket-glint"></span></article>
-<article class="voyage-card couture-ticket" data-voyage-card="caribbean" data-voyage-destination="Caribbean cruise" data-voyage-embarkation="Miami, Florida" data-voyage-nights="8 nights" data-voyage-sailing="December–April" data-voyage-ship="Regent Seven Seas" data-voyage-template="Hello MFM team,%0A%0AI would love to learn more about the Caribbean Escape.%0A%0AVoyage: Caribbean Escape%0AShip: Regent Seven Seas%0ASeasonal window: December–April%0AEmbarkation: Miami, Florida%0ALength: 8 nights%0A%0ATravelers:%0AStateroom or suite preferences:%0AFlexibility around dates:%0AWhat matters most on this trip:%0A" data-voyage-title="Caribbean Escape">
-<figure>
-<img alt="Tropical Caribbean water" decoding="async" loading="lazy" src="assets/images/bora-bora.webp"/>
-<span>MFM<small>CURATED</small></span>
-<span class="ticket-folio">MFM / VOY 04</span></figure>
-<div class="voyage-copy">
-<header>
-<div class="voyage-stamp-copy">MFM voyage direction · prepared for you</div>
-<p>Eight nights</p>
-<h3>Caribbean Escape</h3>
-<div class="voyage-subline">Sunlit water, easy elegance, and a sailing made for total exhale.</div>
-</header>
-<div class="voyage-meta">
-<div><small>Example ship</small><strong>Regent Seven Seas</strong></div>
-<div><small>Embarkation</small><strong>Miami, Florida</strong></div>
-<div><small>Suite direction</small><strong>Concierge Suite</strong><em>Priority shore access</em></div>
-<div><small>Seasonal window</small><strong>December–April</strong></div>
-</div>
-<div class="voyage-detail-grid ticket-why ticket-itinerary">
-<div>
-<small>Itinerary</small>
-<ul>
-<li>Miami, Florida</li>
-<li>St. Barts</li>
-<li>Antigua</li>
-<li>St. Lucia</li>
-<li>Barbados</li>
-<li>Relaxed days at sea</li>
-</ul>
-</div>
-</div>
-
-</div><aside aria-label="Maddy's Lens" class="ticket-lens ticket-lens--voyage"><div class="ticket-lens-kicker">Maddy's Lens</div><ul class="lens-note-list ticket-lens-list">
-<li>Easy pacing</li>
-<li>Signature moments chosen</li>
-<li>Every detail handled</li>
-</ul><blockquote class="ticket-lens-quote">“The right route makes it feel effortless, not scheduled.”</blockquote><span aria-hidden="true" class="ticket-barcode"></span></aside><footer class="ticket-footer">
-<a class="voyage-plan-button" data-plan-journey="caribbean" href="#inquire">Plan this journey <span>→</span></a>
-</footer>
-<span aria-hidden="true" class="ticket-glint"></span></article>
-</div>
+<p class="te-footnote">Seasonal inspiration only · final ship, suite, route and availability are confirmed personally by MFM.</p>
+</article>
 </div>
 </div>
 </section>
-<section aria-labelledby="lookbook-title" class="lookbook section-shell defer-render" id="lookbook">
-<div class="lookbook-head reveal">
-<div>
-<p class="eyebrow eyebrow--gold">Maddy Lens · Issue 01</p>
+<section aria-labelledby="lookbook-title" class="lookbook defer-render" id="lookbook">
+<div class="lb-layout section-shell">
+<div class="lb-copy reveal">
+<p class="lb-eyebrow">Maddy Lens · Issue 01</p>
 <h2 id="lookbook-title">A true travel magazine, <em>made for Maddy.</em></h2>
+<p class="lb-intro">A 20-page travel edit from Maddy: the hotels she is watching, the service details that matter, and the places worth returning to.</p>
+<div class="lb-actions">
+<button class="lb-open" data-open-lookbook="" type="button">Open issue <span aria-hidden="true">→</span></button>
+<a class="lb-pdf" href="assets/lookbook/Maddy-Lens-Issue-01.pdf" rel="noopener" target="_blank">Original PDF · 25 MB <span aria-hidden="true">↗</span></a>
 </div>
-<div class="lookbook-intro">
-<p>A 20-page travel edit from Maddy: the hotels she is watching, the service details that matter, and the places worth returning to.</p>
-<div class="lookbook-actions">
-<button class="text-button" data-open-lookbook="" type="button">Open Maddy Lens <span>↗</span></button>
-<a class="text-button lookbook-pdf-link" href="assets/lookbook/Maddy-Lens-Issue-01.pdf" rel="noopener" target="_blank">View PDF <span>↗</span></a>
+<p class="lb-meta">20 pages · read as spreads on larger screens, one page at a time on a phone.</p>
 </div>
-</div>
-</div>
-<div class="book-preview reveal" data-book-preview-wrap="">
-<div class="book-stage">
-<div aria-label="Auto-turning MFM travel lookbook preview" class="book" data-book-preview="">
-<article class="book-page book-page--left" data-book-left=""></article>
-<div aria-hidden="true" class="book-gutter"></div>
-<article class="book-page book-page--right" data-book-right=""></article>
-<div aria-hidden="true" class="turning-sheet" data-turning-sheet=""></div>
-</div>
-</div>
-<button aria-label="Open full lookbook" class="preview-open" data-open-lookbook="" type="button">
-<span>MADDY LENS</span><b>01</b>
+<button aria-label="Open Maddy Lens, Issue 01" class="lb-cover reveal" data-open-lookbook="" type="button">
+<img alt="" decoding="async" height="1165" loading="lazy" sizes="(min-width: 1024px) 440px, (min-width: 768px) 46vw, 82vw" src="assets/lookbook/preview/cover-560.webp" srcset="assets/lookbook/preview/cover-560.webp 560w, assets/lookbook/preview/cover-900.webp 900w" width="900"/>
+<span aria-hidden="true" class="lb-cover-cta">Open issue</span>
 </button>
-</div>
-<div class="book-controls reveal">
-<span data-book-count="">01 / 11</span>
-<div class="book-progress"><i data-book-progress=""></i></div>
-<span><i class="auto-dot"></i> Maddy Lens · Issue 01</span>
 </div>
 </section>
 <section aria-label="Preferred affiliations and specialist relationships" class="affiliate-rail defer-render" data-loop-marquee="" data-speed="24">
@@ -678,35 +459,36 @@
 <p class="eyebrow eyebrow--warm">Begin somewhere beautiful</p>
 <h2>Your next journey,<br/><em>properly edited.</em></h2>
 <p>Bring the half-formed idea: a season, a hotel, a celebration, a place you keep saving. We will shape the rest.</p>
+<a class="inquire-direct" data-inquiry-direct="" href="#inquiry-form">Skip the quiz and write to us <span class="nowrap">directly<span aria-hidden="true">↓</span></span></a>
 <div class="inquire-signature"><span>MFM</span><small>HOUSTON · WORLDWIDE</small></div><div aria-label="Find your MFM advisor match" class="mfm-quiz" data-mfm-quiz="">
 <p class="mfm-quiz-eyebrow">Not sure where to start?</p>
 <h3 class="mfm-quiz-title">Find your match in four questions.</h3><p class="mfm-quiz-method-note">Every answer shapes the match - no single question decides it.</p>
 <div class="mfm-quiz-step is-active" data-quiz-step="party">
 <p class="mfm-quiz-question">Who's traveling?</p>
 <div aria-label="Who's traveling" class="mfm-quiz-options" role="group">
-<button data-field="party" data-label="A couple" data-quiz-answer="" data-value="Just the two of us" type="button">Just the two of us</button>
-<button data-field="party" data-label="Family with kids" data-quiz-answer="" data-value="Family with kids" type="button">Family with kids</button>
-<button data-field="party" data-label="A group of friends" data-quiz-answer="" data-value="A small group of friends" type="button">A small group of friends</button>
-<button data-field="party" data-label="Solo" data-quiz-answer="" data-value="Traveling solo" type="button">Solo</button>
+<button aria-pressed="false" data-field="party" data-label="A couple" data-quiz-answer="" data-value="Just the two of us" type="button">Just the two of us</button>
+<button aria-pressed="false" data-field="party" data-label="Family with kids" data-quiz-answer="" data-value="Family with kids" type="button">Family with kids</button>
+<button aria-pressed="false" data-field="party" data-label="A group of friends" data-quiz-answer="" data-value="A small group of friends" type="button">A small group of friends</button>
+<button aria-pressed="false" data-field="party" data-label="Solo" data-quiz-answer="" data-value="Traveling solo" type="button">Solo</button>
 </div>
 </div>
 <div class="mfm-quiz-step" data-quiz-step="pace">
 <p class="mfm-quiz-question">What pace feels right?</p>
 <div aria-label="What pace feels right" class="mfm-quiz-options" role="group">
-<button data-field="pace" data-label="Slow &amp; immersive" data-quiz-answer="" data-value="Slow and immersive" type="button">Slow &amp; immersive</button>
-<button data-field="pace" data-label="Detail-heavy" data-quiz-answer="" data-value="Packed with detail" type="button">Packed with detail</button>
-<button data-field="pace" data-label="A bit of both" data-quiz-answer="" data-value="A bit of both" type="button">A bit of both</button>
+<button aria-pressed="false" data-field="pace" data-label="Slow &amp; immersive" data-quiz-answer="" data-value="Slow and immersive" type="button">Slow &amp; immersive</button>
+<button aria-pressed="false" data-field="pace" data-label="Detail-heavy" data-quiz-answer="" data-value="Packed with detail" type="button">Packed with detail</button>
+<button aria-pressed="false" data-field="pace" data-label="A bit of both" data-quiz-answer="" data-value="A bit of both" type="button">A bit of both</button>
 </div>
 <button class="mfm-quiz-back" data-quiz-back="" type="button">← Back</button></div>
 <div class="mfm-quiz-step" data-quiz-step="focus">
 <p class="mfm-quiz-question">What's calling you most?</p>
 <div aria-label="What's calling you most" class="mfm-quiz-options" role="group">
-<button data-field="focus" data-label="Coastal &amp; warm" data-quiz-answer="" data-value="Coastal and warm" type="button">Coastal &amp; warm</button>
-<button data-field="focus" data-label="City &amp; culture" data-quiz-answer="" data-value="City and culture" type="button">City &amp; culture</button>
-<button data-field="focus" data-label="Wild &amp; remote" data-quiz-answer="" data-value="Wild and remote" type="button">Wild &amp; remote</button>
-<button data-field="focus" data-label="Not sure yet" data-quiz-answer="" data-value="Not sure yet" type="button">Not sure yet</button>
+<button aria-pressed="false" data-field="focus" data-label="Coastal &amp; warm" data-quiz-answer="" data-value="Coastal and warm" type="button">Coastal &amp; warm</button>
+<button aria-pressed="false" data-field="focus" data-label="City &amp; culture" data-quiz-answer="" data-value="City and culture" type="button">City &amp; culture</button>
+<button aria-pressed="false" data-field="focus" data-label="Wild &amp; remote" data-quiz-answer="" data-value="Wild and remote" type="button">Wild &amp; remote</button>
+<button aria-pressed="false" data-field="focus" data-label="Not sure yet" data-quiz-answer="" data-value="Not sure yet" type="button">Not sure yet</button>
 </div>
-<button class="mfm-quiz-back" data-quiz-back="" type="button">← Back</button></div><div class="mfm-quiz-step" data-quiz-step="priority"><p class="mfm-quiz-question">What matters most in the person planning it?</p><div aria-label="What matters most in the person planning it?" class="mfm-quiz-options mfm-quiz-options--priority" role="group"><button data-field="priority" data-label="Overall point of view" data-quiz-answer="" data-value="A strong overall point of view" type="button">Overall point of view</button><button data-field="priority" data-label="Exceptional hotels &amp; service" data-quiz-answer="" data-value="Exceptional hotels and intuitive service" type="button">Exceptional hotels &amp; service</button><button data-field="priority" data-label="Style, culture &amp; curation" data-quiz-answer="" data-value="Style, culture and thoughtful curation" type="button">Style, culture &amp; curation</button><button data-field="priority" data-label="Family ease &amp; connection" data-quiz-answer="" data-value="Family ease and meaningful connection" type="button">Family ease &amp; connection</button><button data-field="priority" data-label="Research &amp; every detail" data-quiz-answer="" data-value="Research, hotels and every last detail" type="button">Research &amp; every detail</button><button data-field="priority" data-label="Nature, culture &amp; experience" data-quiz-answer="" data-value="Nature, culture and lived experience" type="button">Nature, culture &amp; experience</button><button data-field="priority" data-label="Precision &amp; discovery" data-quiz-answer="" data-value="Precision, discovery and perspective" type="button">Precision &amp; discovery</button></div><button class="mfm-quiz-back" data-quiz-back="" type="button">← Back</button></div>
+<button class="mfm-quiz-back" data-quiz-back="" type="button">← Back</button></div><div class="mfm-quiz-step" data-quiz-step="priority"><p class="mfm-quiz-question">What matters most in the person planning it?</p><div aria-label="What matters most in the person planning it?" class="mfm-quiz-options mfm-quiz-options--priority" role="group"><button aria-pressed="false" data-field="priority" data-label="Overall point of view" data-quiz-answer="" data-value="A strong overall point of view" type="button">Overall point of view</button><button aria-pressed="false" data-field="priority" data-label="Exceptional hotels &amp; service" data-quiz-answer="" data-value="Exceptional hotels and intuitive service" type="button">Exceptional hotels &amp; service</button><button aria-pressed="false" data-field="priority" data-label="Style, culture &amp; curation" data-quiz-answer="" data-value="Style, culture and thoughtful curation" type="button">Style, culture &amp; curation</button><button aria-pressed="false" data-field="priority" data-label="Family ease &amp; connection" data-quiz-answer="" data-value="Family ease and meaningful connection" type="button">Family ease &amp; connection</button><button aria-pressed="false" data-field="priority" data-label="Research &amp; every detail" data-quiz-answer="" data-value="Research, hotels and every last detail" type="button">Research &amp; every detail</button><button aria-pressed="false" data-field="priority" data-label="Nature, culture &amp; experience" data-quiz-answer="" data-value="Nature, culture and lived experience" type="button">Nature, culture &amp; experience</button><button aria-pressed="false" data-field="priority" data-label="Precision &amp; discovery" data-quiz-answer="" data-value="Precision, discovery and perspective" type="button">Precision &amp; discovery</button></div><button class="mfm-quiz-back" data-quiz-back="" type="button">← Back</button></div>
 <div aria-live="polite" class="mfm-quiz-result" data-quiz-result="" hidden="">
 <p class="mfm-quiz-result-label">Your likely match</p>
 <h4 data-quiz-result-name=""></h4>
@@ -720,7 +502,7 @@
 </div>
 </div>
 </div>
-<form class="inquiry-form inquiry-form--advisor reveal" data-inquiry-form="">
+<form aria-label="Travel inquiry" class="inquiry-form inquiry-form--advisor reveal" data-inquiry-form="" id="inquiry-form">
 <div aria-live="polite" class="inquiry-context inquiry-form-main" data-inquiry-context="" hidden=""><span class="inquiry-context-label">Your inquiry so far</span><div class="inquiry-context-items"><span class="inquiry-context-chip" data-context-advisor="" hidden=""></span><span class="inquiry-context-chip" data-context-journey="" hidden=""></span><span class="inquiry-context-chip" data-context-quiz="" hidden=""></span></div><small>Selections stay independent — changing one will not erase the others.</small></div><div class="form-row inquiry-form-main">
 <label><span>Name</span><input autocomplete="name" name="name" placeholder="Your name" required=""/></label>
 <label class="validated-field" data-email-field=""><span>Email</span><input aria-describedby="email-error" autocomplete="email" name="email" placeholder="you@example.com" required="" type="email"/><small aria-live="polite" class="field-error" data-email-error="" id="email-error"></small></label>
@@ -798,8 +580,18 @@
 <span aria-hidden="true" class="call-schedule-glow"></span>
 </fieldset>
 </div></div></details><label class="inquiry-form-main inquiry-message"><span>Tell us a little more<small class="field-source-hint" data-message-source="" hidden="">Prefilled from your selections · edit freely</small></span><textarea name="message" placeholder="Who is traveling, timing, what matters most…" rows="4"></textarea></label>
-<button class="inquiry-form-main" type="submit">Start the conversation <span>↗</span></button>
-<p class="form-note inquiry-form-main" data-form-note="">Private demo handoff · your details are prepared in your email app before anything is sent.</p>
+<button class="inquiry-form-main inquiry-submit mfm-cta mfm-cta--down" type="submit"><span class="mfm-cta-label">Review email draft</span><span aria-hidden="true" class="mfm-cta-arrow"><i>↓</i></span></button>
+<p aria-live="polite" class="form-note inquiry-form-main" data-form-note="">Nothing is sent from this page. You will review the email before anything leaves your device.</p>
+<section aria-labelledby="inquiry-draft-title" class="inquiry-draft inquiry-form-main" data-inquiry-draft="" hidden="">
+<header class="inquiry-draft-head"><h3 id="inquiry-draft-title" tabindex="-1">Your email draft</h3><p>Review it here. It updates as you edit the form.</p></header>
+<dl class="inquiry-draft-meta"><div><dt>To</dt><dd data-draft-to=""></dd></div><div><dt>Subject</dt><dd data-draft-subject=""></dd></div></dl>
+<pre class="inquiry-draft-body" data-draft-body="" tabindex="0"></pre>
+<div class="inquiry-draft-actions">
+<button class="inquiry-draft-copy mfm-cta-secondary" data-draft-copy="" type="button">Copy inquiry</button>
+<a class="inquiry-draft-open mfm-cta mfm-cta--out" data-draft-open="" href="mailto:maddy@MFMLuxuryTravel.com"><span class="mfm-cta-label">Open email draft</span><span aria-hidden="true" class="mfm-cta-arrow"><i>↗</i></span></a>
+</div>
+<p aria-live="polite" class="inquiry-draft-status" data-draft-status="" role="status"></p>
+</section>
 </form>
 </div>
 </section>
@@ -824,26 +616,23 @@
 </div>
 <div class="footer-bottom"><span>MFM / Editorial concept</span><span>Houston · 713 269 5788</span></div>
 </footer>
-<div aria-describedby="access-gate-copy" aria-hidden="false" aria-labelledby="access-gate-title" aria-modal="true" class="access-gate" data-access-gate="" role="dialog">
+<div aria-describedby="access-gate-hint" aria-labelledby="access-gate-title" aria-modal="true" class="access-gate" data-access-gate="" role="dialog">
 <div aria-hidden="true" class="access-gate-backdrop"></div>
-<section class="access-gate-panel" role="document">
-<div class="access-gate-topline">
-<span>PRIVATE / INVITATION ONLY</span>
-<span>MFM · DESIGN DEMO</span>
-</div>
-<p class="access-gate-kicker">Restricted portfolio preview</p>
-<h2 id="access-gate-title">Private<br/><em>Design Demo</em></h2>
-<div aria-hidden="true" class="access-gate-rule"></div>
-<p class="access-gate-copy" id="access-gate-copy">This private portfolio demonstration is intended only for invited viewers. Enter the access key provided to you to continue. The independent-concept notice remains available from the footer.</p>
-<form class="access-gate-form" data-access-gate-form="" novalidate="">
-<label for="access-key">Access key</label>
+<section class="access-gate-panel">
+<div aria-hidden="true" class="access-gate-brand"><span class="access-gate-mark"><b>M</b><i>F</i><b>M</b></span><span class="access-gate-brand-name">Luxury Travel</span></div>
+<p class="access-gate-kicker">Private preview for Maddy Moffitt</p>
+<h2 id="access-gate-title">A redesign concept, <em>arranged for MFM.</em></h2>
+<form class="access-gate-form" data-access-gate-form="" data-state="idle" novalidate="">
+<label class="access-gate-label" for="access-key">Access key</label>
+<p class="access-gate-hint" id="access-gate-hint">Enter the key from your invitation.</p>
 <div class="access-gate-field">
-<input aria-describedby="access-gate-error" autocomplete="current-password" data-access-key-input="" id="access-key" placeholder="Enter access key" spellcheck="false" type="password"/>
-<button type="submit">Enter private demo <b>→</b></button>
+<input aria-describedby="access-gate-hint access-gate-error" autocapitalize="none" autocomplete="off" autocorrect="off" data-access-key-input="" enterkeyhint="go" id="access-key" spellcheck="false" type="password"/>
+<button aria-controls="access-key" aria-pressed="false" class="access-gate-reveal" data-access-reveal="" type="button">Show</button>
 </div>
-<p aria-live="polite" class="access-gate-error" data-access-gate-error="" id="access-gate-error"></p>
+<button class="access-gate-submit" type="submit"><span data-access-submit-label="">Enter preview</span> <b aria-hidden="true">→</b></button>
+<p aria-live="polite" class="access-gate-error" data-access-gate-error="" id="access-gate-error" role="status"></p>
 </form>
-<p class="access-gate-foot">Independent portfolio concept · Access limited to invited viewers</p>
+<p class="access-gate-foot">Independent portfolio concept by Stanley Wirawan · not affiliated with MFM Luxury Travel. The full notice follows after entry and stays in the footer.</p>
 </section>
 </div>
 <div aria-describedby="demo-notice-copy" aria-hidden="true" aria-labelledby="demo-notice-title" aria-modal="true" class="demo-notice" data-demo-notice="" role="dialog">
@@ -902,30 +691,29 @@
 </div>
 </section>
 </div>
-<div aria-hidden="true" aria-label="Maddy Lens lookbook" aria-modal="true" class="lookbook-modal" data-lookbook-modal="" role="dialog">
-<div class="lookbook-modal-backdrop" data-close-lookbook=""></div>
-<div class="lookbook-modal-panel" role="document">
-<div class="modal-topbar">
-<div><span>MFM LUXURY TRAVEL</span><b>MADDY LENS · ISSUE 01 · 20 PAGES</b></div>
-<div class="modal-topbar-actions"><a href="assets/lookbook/Maddy-Lens-Issue-01.pdf" rel="noopener" target="_blank">PDF ↗</a><button aria-label="Close lookbook" data-close-lookbook="" type="button">Close <span>×</span></button></div>
+<div aria-labelledby="lb-reader-title" aria-modal="true" class="lookbook-modal" data-lookbook-modal="" hidden="" role="dialog">
+<div class="lb-reader">
+<header class="lb-bar">
+<h2 class="lb-bar-title" id="lb-reader-title">Maddy Lens <span>· Issue 01</span></h2>
+<p class="lb-count" data-reader-count="">Spread 01 of 11</p>
+<div class="lb-bar-actions">
+<a class="lb-bar-pdf" href="assets/lookbook/Maddy-Lens-Issue-01.pdf" rel="noopener" target="_blank">Original PDF <span aria-hidden="true">↗</span></a>
+<button class="lb-close" data-close-lookbook="" type="button">Close <span aria-hidden="true">×</span></button>
 </div>
-<div class="modal-book-ui">
-<button aria-label="Previous spread" class="book-arrow book-arrow--light" data-modal-prev="" type="button">←</button>
-<div class="book-stage">
-<div class="book book--modal" data-book-modal="">
-<article class="book-page book-page--left" data-book-left=""></article>
-<div aria-hidden="true" class="book-gutter"></div>
-<article class="book-page book-page--right" data-book-right=""></article>
-<div aria-hidden="true" class="turning-sheet" data-turning-sheet=""></div>
+</header>
+<div class="lb-stage">
+<button aria-label="Previous spread" class="lb-nav lb-nav--prev" data-reader-prev="" type="button"><span aria-hidden="true">←</span></button>
+<div class="lb-spread" data-reader-spread="">
+<div class="lb-page lb-page--left" data-reader-left=""></div>
+<div class="lb-page lb-page--right" data-reader-right=""></div>
 </div>
+<button aria-label="Next spread" class="lb-nav lb-nav--next" data-reader-next="" type="button"><span aria-hidden="true">→</span></button>
 </div>
-<button aria-label="Next spread" class="book-arrow book-arrow--light" data-modal-next="" type="button">→</button>
-</div>
-<div class="modal-controls">
-<span data-modal-count="">01 / 11</span>
-<div class="book-progress book-progress--light"><i data-modal-progress=""></i></div>
-<span>Use arrows, keys or swipe</span>
-</div>
+<footer class="lb-foot">
+<div aria-hidden="true" class="lb-progress"><i data-reader-progress=""></i></div>
+<p class="lb-hint">Swipe or use the arrow keys · Esc to close</p>
+</footer>
+<p aria-live="polite" class="sr-only" data-reader-status=""></p>
 </div>
 </div>
 </body>
