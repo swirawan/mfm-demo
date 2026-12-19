@@ -13,7 +13,7 @@
   const accessSubmit = accessForm?.querySelector('button[type="submit"]');
   const accessSubmitLabel = accessForm?.querySelector('[data-access-submit-label]');
   const ACCESS_GRANTED_KEY = 'mfm-private-demo-access-v1';
-  const ACCESS_KEY_SHA256 = 'e6303531f6b77fa270b6bfacf0c8730ec8fcf18b5fdcb577d07841b67350e2b5';
+  const ACCESS_KEY_SHA256 = '9fcf42cf02d6c69570a54d77080bf52ba7bbaa4df1a1ddb61bc8e832d5f2adf0';
   const pageRegions = () => [document.querySelector('.site-header'), document.querySelector('.mobile-menu'), document.querySelector('main'), document.querySelector('.site-footer')].filter(Boolean);
   const setPageInert = (inert) => pageRegions().forEach((el) => { el.inert = inert; });
 
